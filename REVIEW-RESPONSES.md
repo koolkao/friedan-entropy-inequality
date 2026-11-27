@@ -88,3 +88,57 @@ literature check. Reports: `reviews/v1.1/{astra,gemini}.md`.
   so its runs are reproducible.
 - No second review round was run on the fixes. The fixes either follow the referees' own suggestions (items 1, 3, 9)
   or are wording and script hygiene.
+
+# Pre-publication review: responses (v1.2.0: Lean proof of Theorem 2, Theorem M, Rényi results)
+
+Two automated referee reviews of the v1.2 changes were run separately on 27 November 2026, each tool-free from an
+empty folder, neither referee seeing the other's report: Astra 6.2 (`codex exec … -s read-only`) and Gemini 4 Neon
+(`agy --mode plan`). Both used `reviews/v1.2/brief.md` (`tools/triad_review.py --only astra,gemini`, slug
+`friedan-v12-prepub-r1`). The embedded files were the v1.2 diff of README/QUANTUM/NOTE/CITATION.cff/.zenodo.json/
+CHANGELOG/lakefile, MULTI.md, `quantum-lean/README.md`, both Check files, `FriedanMulti/Statement.lean`, excerpts of
+the quantum theorem statements, the quantum lakefile and manifest, the vendored KyFan header with its diff against
+upstream atlas-lean `44517525`, the first lines of the copied atlas LICENSE, the build and axiom logs, and the
+internal literature check for MULTI.md. Reports: `reviews/v1.2/{astra,gemini}.md`.
+
+**Verdicts:** Astra: READY AFTER FIXES. Gemini: READY AFTER FIXES. Neither found a blocker. Both judged the Check
+files faithful to the claims (including `friedan_question_check` against the MathOverflow question), found no
+junk-value issue, re-derived the Index Lemma, the §3 maximum argument, Proposition R1, the zero count in Lemma R4
+and the Hölder rearrangement of MULTI.md §5.3, and found them correct.
+
+| # | Finding (who) | Severity | Response |
+| --- | --- | --- | --- |
+| 1 | `quantum-lean/README.md`: "the α-z formula at z = a with ρ and σ swapped" gives the wrong exponents and weights; the correct specialization is (ρ, σ, a, z) ↦ (σ, ρ, 1 − a, a). The opening paragraph omits "faithful" and 0 < a for sandwiched (both) | should-fix | **Fixed.** The substitution is stated as (σ, ρ, 1 − a, a), 0 < a ≤ 1, which is how `friedan_sandwiched` is proved from `friedan_alphaZ`; the unswapped z = a case is named as the isospectral ordering. The opening paragraph now says faithful states (0 < a ≤ 1 for sandwiched) and adds the positive semidefinite α-z family. |
+| 2 | README: "the gap has no interior maximum" is false (all xⱼ equal gives φ ≡ 0); what is used is that the maximum is attained on the relative boundary; cite Harvey–Lawson Prop. 2.4 (Astra) | should-fix | **Fixed** in both README passages: the maximum over a face is attained on its relative boundary, and the ε-perturbed φ has no interior maximum. Harvey–Lawson is cited as Def. 2.1–Prop. 2.4 (README, MULTI.md §3). The MULTI.md Lean-map row now reads "no interior maximum of φ_ε". |
+| 3 | The axiom audit ended with an error (`OMA.S_mo_138395.main` unknown in `quantum-lean/`), so the README's claim for `Friedan.main_proof` had no log (both) | should-fix | **Fixed.** The classical theorem in the quantum project is `Friedan.main_proof`; the query was corrected and re-run after the final edits. `reviews/v1.2/build-and-axioms.txt` archives the full final run of both projects, with exit codes: three axioms for all 5 root-project names and all 11 quantum names, including `Friedan.main_proof`. `quantum-lean/README.md` points to it. |
+| 4 | Corollary B is stated for an ε-limit, but Lean checks the direct formula; Theorem 2's "K > 0" is not a Lean statement; Proposition A is formalized only for positive spectra (Astra) | should-fix | **Fixed.** QUANTUM.md (Corollary B label and §9 table) and `quantum-lean/README.md` now say that `friedan_alphaZ_psd` checks the direct formula and that its identification with the regularized mean (§4) is a paper argument. `quantum-lean/README.md` explains why K > 0 (each mean of faithful states is positive definite, and trace one forces n ≥ 1). Proposition A is labelled "log form, positive spectra" in QUANTUM.md §9 and the quantum file table. |
+| 5 | Novelty: "No work cites MO 138395 or 138275" and "was open except at a = ½" are categorical (both) | should-fix / nit | **Fixed** (README, MULTI.md §6): "Our searches found no publication citing …" and "the only earlier proof at an interior weight that we found was fedja's a = ½ case". |
+| 6 | Licence handling: the retained upstream header points to a root LICENSE that here lacks the ML line; confirm the full LICENSE copy and whether atlas-lean has a NOTICE file (Apache §4(d)); "it applies to the vendored file" reads as a legal conclusion (both) | should-fix | **Fixed and checked.** We fetched upstream `LICENSE` and `NOTICE` at commit `44517525` with the GitHub API: our `LICENSE-atlas-lean` is byte-identical (`cmp`), and `NOTICE` exists but has no entry for `KyFan.lean` (so §4(d) requires nothing for this file). The KyFan header now names `FriedanQ/Vendor/LICENSE-atlas-lean` as the LICENSE its upstream header refers to, and records the NOTICE check (comment-only change; rebuilt). "It applies to the vendored file" was removed from both READMEs; `quantum-lean/README.md` now says we reproduce upstream's statement of intended use and draw no further legal conclusion. |
+| 7 | Metadata: Theorem M is stated without its hypotheses; R2 "for any number of distributions, exactly for …" can be misread; the Balsubramani bound lacks 0 < γ < 1; metadata readers do not see the atlas ML line (Astra, Gemini) | should-fix / nit | **Fixed** in CITATION.cff and .zenodo.json (identical abstracts): hypotheses of Theorem M, "holds for every number of distributions when 0 < γ ≤ 2 log 2, and fails above 2 log 2 already for two", "for 0 < γ < 1 … follows from the Hölder identity of Balsubramani", and the atlas-lean LICENSE statement in the parenthesis about the vendored file. |
+| 8 | MULTI.md §5.3 calls the Hölder bound a "lower bound for the Rényi entropy of a geometric mixture"; it is a lower bound on the pooling gap; say "no lower bound on the Shannon gap" (Astra) | nit | **Fixed** (MULTI.md §§5.3, 6; README). |
+| 9 | CHANGELOG suggests the γ > 1 failure is new in v1.2, but v1.1's 2q = ½ family already proved it; add "via the positive dust family" to the Fable credit (Astra) | nit | **Fixed.** The CHANGELOG now says v1.1 already showed it (Astra's family), v1.2 states it as Proposition R1 with Gemini's general family, and the new result is Theorem R2. README credit updated. |
+| 10 | Reproducibility details: the "10–20 s" timing; source and date the Palomar claim; "no scoped instances" should be "no scoped norm instances"; `CheckMulti.lean` cites `proof.md`; `Check.lean` cites "STRATEGY rule 14" (Astra, Gemini) | nit / should-fix | **Fixed.** Timing now "under 10 s" per FriedanMulti module (recorded 4.6–7.7 s); Palomar is explained ("a registry of Lean formalizations"; minimum Lean v4.35.0-rc2 when we checked on 27 Nov 2026); wording fixed; both Check-file comments fixed and the files re-run (axioms unchanged). A fresh-clone build remains unverified, as stated in both READMEs (it would need a new Mathlib download). |
+| 11 | README quantum build snippet lacks `lake exe cache get` (Gemini) | should-fix | **Fixed.** |
+| 12 | `quantum-lean/README.md` has no AI disclosure; QUANTUM.md header covers only v1.1 reviews (Gemini) | should-fix | **Fixed.** Added an "AI assistance and review" section to `quantum-lean/README.md`; the QUANTUM.md header now covers the v1.2 formalization and `reviews/v1.2/`. |
+| 13 | README "Machine checking" bullet omits Corollary B for LE/KA (Gemini) | nit | **Fixed.** |
+| 14 | MULTI.md §3 uses |a*|² ≤ 1 silently; Remark 3 needs positive vectors and the reason b ∈ [0, 1] exists; "vanishes to second order with a cubic term" is unclear (Gemini, Astra) | nit | **Fixed.** |
+| 15 | Commit `reviews/v1.2/` and this section before tagging (Gemini, Astra) | nit | **Done** in the v1.2 commit. |
+| 16 | "Finite-dimensional Hamiltonian formulation of MO 138395" is the wording the packet supports (Astra) | nit | **Adopted** in `quantum-lean/README.md`. README and QUANTUM.md say "as written on MathOverflow"; the question itself is about n × n matrices, so we kept that wording. |
+
+## Independent verification by the packaging agent (27 Nov 2026)
+
+- **Builds.** Both projects build with no `sorry` and no errors, reusing compiled packages through symlinked
+  `.lake/packages` (no new Mathlib download): the root project against an existing compiled Mathlib `0df444a`, and
+  `quantum-lean/` against an existing compiled Mathlib `fc4f59e577` and the existing physlib checkout `edc607c` (both clean
+  checkouts at the manifest revisions; the manifest URLs match their remotes). Log: `reviews/v1.2/build-and-axioms.txt`.
+- **Sources.** The four `FriedanMulti/` files are byte-identical to those of the development project, and
+  `scripts/CheckMulti.lean` differs only in its comment. `FriedanQ/` is identical to its development project except
+  the KyFan header comment and the Check-file title. (The development project has since gained draft Lean files for
+  Theorem R2; they are not part of this release, and Theorem R2 remains a paper proof.) The vendored KyFan body was diffed
+  against upstream at `44517525`: the only changes are those listed in its header.
+- **Numerics.** `renyi_E_analytic_check.py`, `index_check.py`, `thmM_random.py`, `renyi_n2.py`,
+  `renyi_n2_lemmas.py`, `renyi_dust.py` and `renyi_n2multi.py` were re-run under `python3 -I` (outputs in
+  `numerics/multi/out/`). `renyi_E_rigorous.out` is the archived output of the earlier run (498,377 boxes) and was not
+  re-run.
+- **Citations.** Harvey–Lawson, Bettiol–Kummer–Mendes, van Erven–Harremoës and Ferland were checked on Crossref
+  (no update notices); Ferland's title and volume were corrected from Crossref (LAA 38, not 40). arXiv:2606.25042 was
+  checked on the arXiv API.

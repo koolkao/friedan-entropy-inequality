@@ -1,15 +1,28 @@
-# Friedan's generalized entropy inequality: classical (Lean-checked) and quantum proofs
+# Friedan's generalized entropy inequality: classical, multi-distribution and quantum, with Lean 4 proofs
 
-This repository has two results on the inequality of [MathOverflow 138395](https://mathoverflow.net/q/138395)
+This repository has results on the inequality of [MathOverflow 138395](https://mathoverflow.net/q/138395)
 (Daniel Friedan, 2013).
 
 | Result | Statement | Status |
 | --- | --- | --- |
 | **Theorem 1** (classical) | α H(X) + (1 − α) H(Y) ≥ K² H(Z) for probability vectors, all n and α ∈ [0, 1] | **Machine-checked in Lean 4** ([NOTE.md](NOTE.md), `FriedanEntropy/Proof.lean`) |
-| **Theorem 2** (quantum, non-commuting) | the same with density matrices, for five non-commutative geometric means, including Friedan's own exp(a log ρ + (1 − a) log σ) | **Paper proof, not machine-checked** ([QUANTUM.md](QUANTUM.md)); a Lean formalization is in progress separately |
+| **Theorem M** (m distributions) | Σⱼ aⱼ H(X⁽ʲ⁾) ≥ K² H(Z) with zᵢ = ∏ⱼ (X⁽ʲ⁾ᵢ)^{aⱼ}, all n and m | **Machine-checked in Lean 4** ([MULTI.md](MULTI.md), `FriedanMulti/`) |
+| **Theorem 2** (quantum, non-commuting) | the same with density matrices, for five non-commutative geometric means, including Friedan's own exp(a log ρ + (1 − a) log σ) | **Machine-checked in Lean 4** for all five means ([QUANTUM.md](QUANTUM.md), [`quantum-lean/`](quantum-lean/README.md)) |
+| **Rényi analogue** | fails for every order γ > 1 in high dimension; on two points it holds exactly for 0 < γ ≤ 2 log 2 (Theorem R2) | **Paper proofs, not machine-checked** ([MULTI.md](MULTI.md) §5) |
 
-Theorem 2 answers Friedan's quantum question affirmatively, on paper: the inequality holds without the assumption
-that the Hamiltonians H₀ and H₁ commute.
+Theorem 2 answers Friedan's quantum question affirmatively: the inequality holds without the assumption that the
+Hamiltonians H₀ and H₁ commute. The Lean theorem `FriedanQ.friedan_question_check` restates the question as written
+on MathOverflow and proves it.
+
+**What is machine-checked and what is not.**
+- Lean-checked: Theorem 1; Theorem M; Theorem 2 for the log-Euclidean, Petz, sandwiched, α-z (every z > 0) and
+  Kubo–Ando means for faithful states; and the α-z family (Petz and sandwiched included) for all positive
+  semidefinite states.
+- Paper proofs only: the Rényi results (Proposition R1, Theorem R2); Corollary B of QUANTUM.md for the
+  log-Euclidean and Kubo–Ando means on non-faithful states; and all remarks and side findings (QUANTUM.md §§5–6,
+  MULTI.md §4 and §5.4).
+- The two Lean projects use different toolchains: the root project (Theorems 1 and M) Lean v4.33.1 with the Mathlib
+  of the Left to Solve CI, and `quantum-lean/` (Theorem 2) Lean v4.36.0 with Mathlib v4.36.0 and physlib.
 
 ## Theorem 1 (classical; Lean-checked)
 
@@ -99,14 +112,44 @@ our environment. Mathlib is pinned at commit
 dependencies).
 
     lake exe cache get          # download the prebuilt Mathlib
-    lake build                  # builds FriedanEntropy (its two modules compiled in about 20 s here)
+    lake build                  # builds FriedanEntropy and FriedanMulti (each FriedanMulti module compiled in under 10 s here)
     lake env lean scripts/Check.lean
+    lake env lean scripts/CheckMulti.lean
 
-## Theorem 2 (quantum; paper proof, not machine-checked)
+**Palomar.** Registering these proofs with Palomar, a registry of Lean formalizations, would need a port of the
+root project (Theorems 1 and M) to a newer Lean: when we checked on 27 November 2026, its minimum supported version
+was v4.35.0-rc2. That port is future work.
 
-Full statement and proof: [QUANTUM.md](QUANTUM.md). **This proof is not checked by Lean.** It uses Theorem 1 and
-Lemma C of NOTE.md (both Lean-checked) together with standard matrix inequalities that are cited, not formalized.
-A Lean formalization is in progress separately and is not part of this release.
+## Theorem M (m distributions; Lean-checked)
+
+Full statement and proof: [MULTI.md](MULTI.md). Let X⁽¹⁾, …, X⁽ᵐ⁾ be probability vectors on {1, …, n} and
+a₁, …, a_m ≥ 0 with Σ aⱼ = 1. Put zᵢ = ∏ⱼ (X⁽ʲ⁾ᵢ)^{aⱼ}, K = Σ zᵢ and Z = z/K. If K > 0, then
+
+    Σⱼ aⱼ H(X⁽ʲ⁾) ≥ K² H(Z).
+
+For m = 2 this is Theorem 1. **Proof idea.** In log coordinates the claim is Jensen's inequality on the
+simplex for g(x) = (Σ e^{xᵢ})² H(softmax x), restricted to log-probability vectors. The new ingredient is an
+**Index Lemma**: the Hessian of g has at most one negative eigenvalue at every point (q = E[d v²] + (1 − H)(Ev)²
+after a change of variables, and at most one dᵢ is negative). So on every face of dimension ≥ 2 of the weight
+simplex, the maximum of the gap φ(a) = g(Σ aⱼxⱼ) − Σ aⱼ g(xⱼ) is attained on the relative boundary of the face
+(the proof perturbs φ by ε|a|², which has no interior maximum, and lets ε → 0). This is the standard maximum
+principle for such functions (Harvey–Lawson 2009), which we cite and do not claim. Induction on the number of weights reduces
+Theorem M to the edges, which is Theorem 1.
+
+**Lean.** `FriedanMulti/` (about 730 lines; Lean v4.33.1, Mathlib `0df444a`, in the root project) proves
+`FriedanMulti.theoremM : FriedanMulti.TheoremM`, using `Friedan.main_proof` for the edges.
+`scripts/CheckMulti.lean` restates the theorem with raw `Real.negMulLog` sums (`check_theoremM`) and derives the
+Left to Solve statement `mo-138395` from it (`check_m2`):
+
+    $ lake env lean scripts/CheckMulti.lean
+    'check_theoremM' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'check_m2' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanMulti.theoremM' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+## Theorem 2 (quantum; Lean-checked)
+
+Full statement and the paper proof: [QUANTUM.md](QUANTUM.md). Lean: [`quantum-lean/`](quantum-lean/README.md),
+added in v1.2.0 (Theorem 2 was a paper proof in v1.1.0).
 
 Let ρ, σ be faithful density matrices on ℂⁿ, 0 ≤ a ≤ 1, M a weighted geometric mean of ρ (weight a) and σ
 (weight 1 − a), K = tr M, and S the von Neumann entropy. Then
@@ -123,36 +166,64 @@ inequality to non-faithful states by regularization (Corollary B).
 1. The eigenvalues of each mean are weakly log-majorized by c_i = p_i^a q_i^{1−a}, where p and q are the sorted
    spectra (Ky Fan, Horn, Ando–Hiai).
 2. The key lemma (we found no earlier statement of it): g(x) = (Σ e^{x_i})² H(softmax x) is increasing and
-   Schur-convex on ℝⁿ. Its two-point case is
-   Lemma C of NOTE.md. So the right side is at most its value at the commuting pair with aligned eigenbases.
+   Schur-convex on ℝⁿ. Its two-point case is Lemma C of NOTE.md. So the right side is at most its value at the
+   commuting pair with aligned eigenbases.
 3. Theorem 1 at that pair finishes the proof.
 
 As a byproduct, the aligned commuting configuration is the worst case for fixed spectra.
 
-**Side findings (remarks, not theorems; QUANTUM.md §6).**
-- The analogue with Rényi entropy H_γ is false for every γ > 1 in high dimension. The construction is due to the
-  Astra 6.2 referee of this release.
-- For two-point laws, the Rényi analogue is false for every γ > 2 log 2, with a closed-form counterexample at
-  order 2.
-- The Tsallis analogue is false at γ = 10, at an explicit point whose sign is certified by interval arithmetic.
-- The Tsallis analogue is also false for every 2 < γ < 3, by a local expansion near the uniform law.
-- `numerics/quantum/side_remarks.py` reproduces these numbers.
+**Lean.** `quantum-lean/` is a separate Lake project (Lean v4.36.0, Mathlib `fc4f59e577`, physlib `edc607c`). It
+proves `friedan_LE`, `friedan_hamiltonian`, `friedan_alphaZ` (any z > 0), `friedan_petz`, `friedan_sandwiched`,
+`friedan_KA` and `friedan_alphaZ_psd` (α-z for positive semidefinite states). `FriedanQ/Check.lean` restates
+three of them from scratch with S(A) = −tr(A log A) written out: Friedan's question exactly as posed on
+MathOverflow (`friedan_question_check`), the α-z family for positive semidefinite states (`alphaZ_psd_check`),
+and Kubo–Ando (`kuboAndo_check`):
+
+    $ cd quantum-lean && lake exe cache get && lake build
+    'FriedanQ.friedan_question_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQ.alphaZ_psd_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQ.kuboAndo_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+The project reuses physlib (Apache-2.0) as a Lake dependency and vendors atlas-lean's Ky Fan theorem
+(facebookresearch/atlas-lean, Apache-2.0) in `FriedanQ/Vendor/KyFan.lean`, with its copyright header, a list of
+our changes and a verbatim copy of its LICENSE (`FriedanQ/Vendor/LICENSE-atlas-lean`). **The atlas-lean LICENSE
+begins with the notice "Codebase is not intended for use to train, fine-tune, distill, evaluate, or otherwise
+develop ML models".** Details are in `quantum-lean/README.md`.
+
+## Rényi analogue (paper proofs, not machine-checked)
+
+Details: [MULTI.md](MULTI.md) §5. Replace H by the Rényi entropy H_γ on both sides, with the same K and Z.
+- **Proposition R1.** For every γ > 1 the analogue fails in high dimension, by an elementary construction
+  (a = ½, X = (2q, 0, w, …, w), Y = (0, 2q, w, …, w): K² H_γ(Z) = (1 − 2q)² log N grows without bound while
+  H_γ(X) = H_γ(Y) stays bounded).
+- **Theorem R2.** On two points the analogue holds for every 0 < γ ≤ 2 log 2 ≈ 1.386 and any number of
+  distributions, and fails for every γ > 2 log 2. The proof follows Part III of Theorem 1 and reduces to the
+  one-variable inequality E(r) > 0, proved analytically by counting the zeros of a sum of eight real powers.
+- For γ < 1 and n ≥ 3 the question is open (no violation found).
+- A different, additive lower bound for 0 < γ < 1 follows from Hölder's inequality (Balsubramani,
+  arXiv:2606.25042, §2.3); it is incomparable with the K² form (MULTI.md §5.3).
+
+The other side findings of v1.1.0 (Tsallis counterexamples, the two-point failure above 2 log 2) are in
+QUANTUM.md §6.
 
 ## Files
 
 | Path | Content |
 | --- | --- |
-| `FriedanEntropy/Statement.lean` | The statement (Left to Solve `mo-138395`, as a `def`) |
-| `FriedanEntropy/Proof.lean` | The proof |
-| `scripts/Check.lean` | Independent restatements and `#print axioms` |
+| `FriedanEntropy/Statement.lean` | Theorem 1: the statement (Left to Solve `mo-138395`, as a `def`) |
+| `FriedanEntropy/Proof.lean` | Theorem 1: the proof |
+| `FriedanMulti/` | Theorem M: statement (`Statement.lean`) and proof (`Calc.lean`, `Induction.lean`, `Main.lean`) |
+| `scripts/Check.lean`, `scripts/CheckMulti.lean` | Independent restatements and `#print axioms` (Theorems 1 and M) |
+| `quantum-lean/` | Theorem 2: a separate Lake project (Lean v4.36.0), with its own README, `FriedanQ/Check.lean`, the vendored atlas-lean file and the licence copies |
 | `lefttosolve/` | The Left to Solve statement (byte-identical to PR #1491) and the single-file submission |
 | `NOTE.md` | The mathematical write-up of the formalized proof (Theorem 1) |
-| `QUANTUM.md` | Theorem 2 (quantum case): statement, paper proof, remarks, literature (not machine-checked) |
-| `notes/paper-proof.md` | The earlier informal proof |
-| `numerics/` | Python scripts (numpy, scipy, mpmath) used during development. They are not needed for the proof. See NOTE.md §8 |
-| `numerics/quantum/` | Numerical checks for Theorem 2 and the side findings, with their outputs in `out/` (QUANTUM.md §8) |
-| `reviews/` | The pre-publication referee reports (Astra 6.2, Gemini 4 Neon) and their brief; `reviews/v1.1/` for this release |
-| `REVIEW-RESPONSES.md` | How each review finding was fixed or answered (v1.0 and v1.1) |
+| `MULTI.md` | Theorem M (paper proof and map to Lean) and the Rényi results (paper proofs, not machine-checked) |
+| `QUANTUM.md` | Theorem 2 (quantum case): statement, paper proof, remarks, literature, and the map to the Lean proof (§9) |
+| `notes/paper-proof.md` | The earlier informal proof of Theorem 1 |
+| `numerics/` | Python scripts (numpy, scipy, mpmath) used during development. They are not needed for the proofs. See NOTE.md §8 |
+| `numerics/quantum/`, `numerics/multi/` | Numerical checks for Theorem 2, Theorem M, the Rényi results and the side findings, with outputs in `out/` (QUANTUM.md §8, MULTI.md §8) |
+| `reviews/` | The pre-publication referee reports (Astra 6.2, Gemini 4 Neon) and their briefs: v1.0 at the top level, `reviews/v1.1/`, `reviews/v1.2/`; `reviews/multi-r1/` holds the three referee reports on the draft of MULTI.md |
+| `REVIEW-RESPONSES.md` | How each review finding was fixed or answered (v1.0, v1.1 and v1.2) |
 | `CHANGELOG.md` | Release history |
 
 ## Literature and novelty
@@ -201,17 +272,52 @@ Details are in QUANTUM.md §7.
 
 So we claim only that the result is new as far as we searched.
 
+### Theorem M and the Rényi results
+
+Details are in MULTI.md §6 (search of 27 November 2026: web search, OpenAlex, the arXiv API, zbMATH Open, Google
+and Google Scholar).
+- **Theorem M (m ≥ 3): new as far as we searched.** It contains Theorem 1, for which the only earlier proof at an
+  interior weight that we found was fedja's α = ½ case, and we found no statement of the m-distribution inequality, even as a conjecture.
+- **Index Lemma: new as far as we searched.** We found no statement about the Hessian signature of
+  (Σ e^{xᵢ})² H(softmax x).
+- **The reduction technique is standard, and we do not claim it:** a function whose Hessian has a nonnegative
+  eigenvalue on every 2-plane attains its maximum over a face of dimension ≥ 2 on the face's relative boundary (the
+  maximum principle for subaffine functions, Harvey–Lawson, *Comm. Pure Appl. Math.* 62 (2009) 396–443,
+  Def. 2.1–Prop. 2.4).
+- **Known context.** K is the multi-distribution Hellinger transform, and the gap Σⱼ aⱼH(X⁽ʲ⁾) − H(Z) is the
+  "pooling gap" of Balsubramani (arXiv:2606.25042), who notes that it can take either sign and gives no lower
+  bound on the Shannon gap; Theorem M gives one. For Rényi entropy the same paper's Hölder identity yields an additive lower bound
+  for 0 < γ < 1, which is not of our K² form (MULTI.md §5.3).
+- **Rényi results: new as far as we searched.** We found no Rényi analogue of Friedan's inequality and no sharp
+  order threshold of this kind. Proposition R1 is elementary, and someone may have noticed it informally.
+- The limitations are those of Theorem 1, plus: the Index Lemma could exist as an unnamed computation, and
+  expert-aggregation or statistical-mechanics phrasings were searched only on the web.
+
 ## Credits and license
 
 - **Author:** Ming-Chih Kao (Stanford University).
 - **Source of the problem:** Daniel Friedan (MathOverflow 138395), including the quantum question. The α = 1/2 case and the question behind it are
   due to Eric Naslund and fedja (MathOverflow 138275), and earlier to Amir Parvardi (Math.SE 41340).
-- **AI assistance:** the proof and the formalization were developed with AI assistance (Claude). The two-point
-  argument (Part III) adapts one proposed by Gemini 4 Neon. The earlier paper proof (`notes/paper-proof.md`) was
-  checked by three automated AI referees (Fable, Astra 6.2, Gemini 4 Neon), and this package by two (Astra 6.2,
-  Gemini 4 Neon; `reviews/`, answered in `REVIEW-RESPONSES.md`). The quantum proof (Theorem 2) was developed with
-  AI assistance (Claude) and checked by Fable, Astra 6.2 and Gemini 4 Neon, and the v1.1 release by Astra 6.2 and
-  Gemini 4 Neon (`reviews/v1.1/`). These are not human peer review. The author is responsible for the content.
-- **Machine checking:** every step of Theorem 1 is checked by the Lean kernel. Theorem 2 is not machine-checked.
-- **License:** Apache-2.0 (see LICENSE). Mathlib is used under its Apache-2.0 license. The statement file
+- **AI assistance:** all results were developed with AI assistance (Claude).
+  - Theorem 1: the two-point argument (Part III) adapts one proposed by Gemini 4 Neon.
+  - Theorem M: the Index Lemma, the proof and the Lean formalization are ours.
+  - Rényi results: the elementary counterexample for every γ > 1 (Proposition R1) was suggested by Gemini 4 Neon,
+    and the special case 2q = ½ was given independently by the Astra 6.2 referee of v1.1. Gemini 4 Neon also
+    observed that Part III carries over to two-point Rényi entropy, which shaped Theorem R2. The analytic proof of
+    the key one-variable inequality E > 0 in Theorem R2 is due to the Astra 6.2 referee of the MULTI.md draft;
+    Fable 5.2 predicted the high-dimensional failure via the positive dust family and gave the short n = 2 proof of MULTI.md Remark 3.
+  - Theorem 2 (Lean): reuses physlib and atlas-lean (above); the rest of `quantum-lean/` is ours.
+- **Reviews:** the earlier paper proof of Theorem 1 (`notes/paper-proof.md`) was checked by three automated AI
+  referees (Fable, Astra 6.2, Gemini 4 Neon), and this package by two (Astra 6.2, Gemini 4 Neon; `reviews/`,
+  answered in `REVIEW-RESPONSES.md`). The quantum proof was checked by Fable, Astra 6.2 and Gemini 4 Neon, and the
+  v1.1 release by Astra 6.2 and Gemini 4 Neon (`reviews/v1.1/`). The draft of MULTI.md was checked by Fable 5.2,
+  Astra 6.2 and Gemini 4 Neon (`reviews/multi-r1/`), and the v1.2 release by Astra 6.2 and Gemini 4 Neon
+  (`reviews/v1.2/`). These are not human peer review. The author is responsible for the content.
+- **Machine checking:** every step of Theorems 1 and M and of Theorem 2 (all five means, faithful states; α-z
+  family for positive semidefinite states) is checked by the Lean kernel. The Rényi results, Corollary B for the
+  log-Euclidean and Kubo–Ando means on non-faithful states, and the remarks are not machine-checked.
+- **License:** Apache-2.0 (see LICENSE). Mathlib and physlib are used under their Apache-2.0 licenses.
+  `quantum-lean/FriedanQ/Vendor/KyFan.lean` is a modified copy of a file of atlas-lean (Apache-2.0, copyright Meta
+  Platforms, Inc. and affiliates), whose LICENSE notice says that the codebase "is not intended for use to train,
+  fine-tune, distill, evaluate, or otherwise develop ML models"; see `quantum-lean/README.md`. The statement file
   was written by the author and submitted to Left to Solve as PR #1491.

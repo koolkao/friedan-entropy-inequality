@@ -1,0 +1,4 @@
+(1) max |y^T Hess y - q(y)| = 3.0945e-24
+(2) max |q - q2| = 8.0183e-50
+(4) homogeneity error 6.8421e-27
+(3) configurations violating "at most one d_i < 0, and then H < 1": 0  (cases with exactly one negative d: 5824 )

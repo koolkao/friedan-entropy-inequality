@@ -1,0 +1,4 @@
+(I1) max relative error of the identity: 8.8079e-39
+(I2) min f'' on grid: 2.82808
+(I3) min k on grid: 1.0e-39
+(I4) min over g<1 of Psi/log(1/x): 1.71191e-5   min over 1<g<=2log2 of -Psi/(log(1/x)(r-x)): 1.03542e-11

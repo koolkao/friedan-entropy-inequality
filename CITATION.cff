@@ -1,44 +1,60 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Friedan's generalized entropy inequality: classical (Lean-checked) and quantum proofs"
+title: "Friedan's generalized entropy inequality: classical, multi-distribution and quantum, with Lean 4 proofs"
 authors:
   - family-names: Kao
     given-names: Ming-Chih
     affiliation: Stanford University
 type: software
-version: 1.1.0
+version: 1.2.0
 date-released: 2026-11-27
 license: Apache-2.0
 repository-code: "https://github.com/koolkao/friedan-entropy-inequality"
 keywords:
   - Shannon entropy
   - von Neumann entropy
+  - Renyi entropy
   - entropy inequality
   - matrix geometric mean
   - log-majorization
   - Schur-convexity
   - geometric mixture
+  - Hellinger transform
+  - Hessian index
+  - maximum principle
   - Hölder inequality
   - Lean 4
+  - Mathlib
   - formal verification
 abstract: >-
-  Two results on the entropy inequality of MathOverflow question 138395 (D. Friedan, 2013). Theorem 1 (classical),
-  with a machine-checked Lean 4 (Mathlib) proof: for probability vectors X, Y on n points and 0 <= a <= 1, with z_i =
-  X_i^a Y_i^(1-a), K = sum z_i > 0 and Z = z/K, one has a H(X) + (1-a) H(Y) >= K^2 H(Z). Besides the trivial endpoints
-  a in {0, 1}, the case a = 1/2 (MathOverflow 138275) was proved by fedja in 2013; we found no earlier proof for any
-  other interior weight in the sources searched. The proof reduces general n to two atoms by concavity along a
-  multiplicative descent family and settles two atoms by one-variable calculus in logit coordinates; the Lean
-  statement is the Left to Solve statement mo-138395. Theorem 2 (quantum, non-commuting; a paper proof, NOT
-  machine-checked; a Lean formalization is in progress separately): for faithful density matrices rho, sigma and 0 <=
-  a <= 1, a S(rho) + (1-a) S(sigma) >= K^2 S(M/K), K = tr M, for five weighted geometric means M: log-Euclidean exp(a
-  log rho + (1-a) log sigma), which is Friedan's own quantum question, answered affirmatively; Petz; sandwiched (0 < a
-  <= 1); alpha-z; and Kubo-Ando. The proof combines the weak log-majorization of the spectrum of each mean (Ky Fan,
-  Horn, Ando-Hiai) with a lemma, new as far as we found, that (sum e^x_i)^2 H(softmax x) is increasing and
-  Schur-convex, and then applies Theorem 1 to the commuting pair with aligned eigenbases. We found no earlier proof,
-  counterexample or partial result for the quantum case in the sources searched. Side remarks, not theorems, record
-  that the Renyi analogue is false for every order above 1 (in high dimension) and the Tsallis analogue is false at
-  order 10 and for orders in (2, 3). The work was developed with AI assistance (Claude) and checked by automated AI
-  referees, which is not human peer review; the author is responsible for the content.
+  Results on the entropy inequality of MathOverflow question 138395 (D. Friedan, 2013), with Lean 4 (Mathlib)
+  proofs. Theorem 1 (classical; machine-checked): for probability vectors X, Y on n points and 0 <= a <= 1, with z_i
+  = X_i^a Y_i^(1-a), K = sum z_i > 0 and Z = z/K, one has a H(X) + (1-a) H(Y) >= K^2 H(Z). Besides the trivial
+  endpoints a in {0, 1}, the case a = 1/2 (MathOverflow 138275) was proved by fedja in 2013; we found no earlier
+  proof for any other interior weight in the sources searched. The Lean statement is the Left to Solve statement
+  mo-138395. Theorem M (m distributions; machine-checked): for probability vectors X^(1), ..., X^(m) on n points and
+  weights a_j >= 0 summing to 1, with z_i = prod_j (X^(j)_i)^(a_j), K = sum z_i > 0 and Z = z/K, one has sum_j a_j
+  H(X^(j)) >= K^2 H(Z), for all n and m. The new ingredient is an Index Lemma, new as far as we found: the Hessian
+  of (sum e^x_i)^2 H(softmax x) has at most one negative eigenvalue, so a standard maximum-principle argument
+  reduces m distributions to two. Theorem 2 (quantum, non-commuting; machine-checked in a separate Lean v4.36
+  project that uses physlib and a vendored Ky Fan theorem from atlas-lean, Apache-2.0, whose LICENSE begins with the
+  statement that that codebase is not intended for use to train, fine-tune, distill, evaluate, or otherwise develop
+  ML models): for faithful density matrices rho, sigma and 0 <= a <= 1, a S(rho) + (1-a) S(sigma) >= K^2 S(M/K), K =
+  tr M, for five weighted geometric means M: log-Euclidean exp(a log rho + (1-a) log sigma), which is Friedan's own
+  quantum question, answered affirmatively (also checked in its Hamiltonian form, as stated on MathOverflow); Petz;
+  sandwiched (0 < a <= 1); alpha-z for every z > 0, also for positive semidefinite states; and Kubo-Ando. The proof
+  combines the weak log-majorization of the spectrum of each mean (Ky Fan, Horn, Ando-Hiai) with a lemma, new as far
+  as we found, that (sum e^x_i)^2 H(softmax x) is increasing and Schur-convex, and then applies Theorem 1 to the
+  commuting pair with aligned eigenbases. We found no earlier proof, counterexample or partial result for the
+  quantum case in the sources searched. Renyi analogue (paper proofs, not machine-checked): it fails for every order
+  above 1 in high dimension, by an elementary construction; on two points it holds for every number of distributions
+  when 0 < gamma <= 2 log 2, and fails above 2 log 2 already for two distributions (Theorem R2). For 0 < gamma < 1
+  and n >= 3 it is open. For 0 < gamma < 1, an additive lower bound of a different form follows from the Hoelder
+  identity of Balsubramani (arXiv:2606.25042). Further side remarks (Tsallis counterexamples) are recorded as
+  remarks, not theorems. The work was developed with AI assistance (Claude; ideas from Gemini 4 Neon, Astra 6.2 and
+  Fable 5.2 are credited in the README) and checked by automated AI referees, which is not human peer review; the
+  author is responsible for the content. The Lean proofs use only the axioms propext, Classical.choice and
+  Quot.sound. See the README, MULTI.md and QUANTUM.md for the literature search and its limitations.
 references:
   - type: generic
     title: "An Entropy Inequality (generalized) (MathOverflow question 138395)"
@@ -106,3 +122,41 @@ references:
       name: Springer
     year: 2011
     doi: "10.1007/978-0-387-68276-1"
+  - type: article
+    title: "Dirichlet duality and the nonlinear Dirichlet problem"
+    authors:
+      - family-names: Harvey
+        given-names: F. Reese
+      - family-names: Lawson
+        given-names: H. Blaine
+    journal: "Communications on Pure and Applied Mathematics"
+    volume: 62
+    issue: 3
+    start: 396
+    end: 443
+    year: 2009
+    doi: "10.1002/cpa.20265"
+  - type: generic
+    title: "Information from coincidences"
+    authors:
+      - family-names: Balsubramani
+        given-names: Akshay
+    identifiers:
+      - type: other
+        value: "arXiv:2606.25042"
+    url: "https://arxiv.org/abs/2606.25042"
+    year: 2026
+  - type: software
+    title: "physlib"
+    authors:
+      - name: "physlib contributors"
+    repository-code: "https://github.com/leanprover-community/physlib"
+    commit: edc607c2e6cbcc2f9c40c750e5c10a8490d32470
+    license: Apache-2.0
+  - type: software
+    title: "atlas-lean"
+    authors:
+      - name: "Meta Platforms, Inc. and affiliates"
+    repository-code: "https://github.com/facebookresearch/atlas-lean"
+    commit: 44517525f25d2f7ce7a99e1bce7567d9583c9c4f
+    license: Apache-2.0

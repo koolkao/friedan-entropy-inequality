@@ -1,18 +1,25 @@
 # Friedan's inequality for non-commuting density matrices (Theorem 2)
 
-Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0.
+Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0 as a paper proof; machine-checked in v1.2.0.
 
-> **Status: paper proof, not machine-checked.** Theorem 2 below is proved on paper only. It is **not** checked by
-> Lean. The classical inequality (Theorem 1, [NOTE.md](NOTE.md)) is the part that the Lean kernel checks. The proof
-> of Theorem 2 uses two results from the classical part: Theorem 1 itself and Lemma C of NOTE.md §6. Both are
-> Lean-checked, as `OMA.S_mo_138395.main` and `Friedan.dd_nonneg`. Everything else is standard matrix analysis,
-> cited below and not formalized here. A Lean formalization of Theorem 2 is in progress separately and is not part
-> of this release.
+> **Status (v1.2.0): Theorem 2 is machine-checked in Lean 4** for all five means, in the separate Lake project
+> [`quantum-lean/`](quantum-lean/README.md) (Lean v4.36.0, Mathlib `fc4f59e577`, physlib `edc607c`). This includes
+> Friedan's own question in its Hamiltonian form (`FriedanQ.friedan_question_check`, which restates MathOverflow
+> 138395 literally), the α-z family for every z > 0 and for positive semidefinite states, and the Kubo–Ando mean.
+> §9 lists the Lean theorems and says where the formal route differs from the paper proof below, which we keep.
+> **Not machine-checked:** Corollary B for the log-Euclidean and Kubo–Ando means (non-faithful states), the
+> remarks of §5 and the side findings of §6.
+>
+> In v1.1.0 Theorem 2 was a paper proof only. Its proof uses two results from the classical part, Theorem 1 itself
+> and Lemma C of NOTE.md §6, together with standard matrix inequalities (Ky Fan, Horn, Ando–Hiai). In the Lean
+> project these come from our own classical proof (ported to Lean v4.36), from physlib and from a vendored copy of
+> atlas-lean's Ky Fan theorem (credits and licences in `quantum-lean/README.md`).
 >
 > The proof was developed with AI assistance (Claude). Automated AI referees checked it. Fable, Astra 6.2 and
 > Gemini 4 Neon judged the proof correct; a first Gemini pass on an earlier draft found boundary gaps, since repaired.
-> Astra 6.2 and Gemini 4 Neon then reviewed this release separately (`reviews/v1.1/`, answered in
-> `REVIEW-RESPONSES.md`). These are not human peer review. The author is responsible for the content.
+> Astra 6.2 and Gemini 4 Neon then reviewed the v1.1 release separately (`reviews/v1.1/`). The Lean formalization
+> of v1.2.0 was also developed with AI assistance (Claude), and Astra 6.2 and Gemini 4 Neon reviewed the v1.2 release
+> separately (`reviews/v1.2/`). Both rounds are answered in `REVIEW-RESPONSES.md`. These are not human peer review. The author is responsible for the content.
 
 ## 1. The question
 
@@ -59,7 +66,7 @@ limit gives equality in (Q).
 Throughout, ρ and σ are density matrices on ℂⁿ with eigenvalues p₁ ≥ … ≥ p_n and q₁ ≥ … ≥ q_n, and 0 ≤ a ≤ 1.
 Put c_i = p_i^a q_i^{1−a}. Since p and q are sorted the same way, c₁ ≥ … ≥ c_n.
 
-**Theorem 2 (paper proof, not machine-checked).** Let ρ and σ be faithful. For each of the five means M in the
+**Theorem 2 (Lean-checked in v1.2.0: `quantum-lean/`, §9).** Let ρ and σ be faithful. For each of the five means M in the
 table (sandwiched: 0 < a ≤ 1), K = tr M > 0 and
 
   a S(ρ) + (1 − a) S(σ) ≥ K² S(M/K).
@@ -76,7 +83,9 @@ Theorem 2 follows from a spectral statement. Its only matrix input is a weak log
 
 If K = tr M > 0, then a S(ρ) + (1 − a) S(σ) ≥ K² S(M/K).
 
-**Corollary B (non-faithful states).** Let ρ and σ be arbitrary density matrices, and fix a in the range given in
+**Corollary B (non-faithful states; for the α-z family, including Petz and sandwiched, the Lean theorem
+`friedan_alphaZ_psd` checks the inequality for the direct formula, which §4 identifies with the regularized mean;
+paper proof for the LE and KA means).** Let ρ and σ be arbitrary density matrices, and fix a in the range given in
 the table (sandwiched: 0 < a ≤ 1). Define each mean by regularization, M(ρ, σ) := lim_{ε→0⁺} M(ρ + εI, σ + εI).
 The limit exists, as §4 shows. For Petz, α-z and sandwiched with 0 < a < 1, it equals the formula in the table
 evaluated at ρ and σ. At a = 1 every mean equals ρ, and at a = 0 each mean defined there equals σ. With the
@@ -268,7 +277,9 @@ Tsallis γ = 10 point (with an interval enclosure) and the high-dimensional fami
 100 digits, with exact decimal inputs. The other numbers come from the scripts named next to them.
 
 1. **Rényi entropy H_γ(P) = log(Σ P_i^γ)/(1 − γ): false for every γ > 1.**
-   - *Every γ > 1, in high dimension.* This construction was pointed out by the Astra 6.2 referee of this release.
+   - *Every γ > 1, in high dimension.* This construction was pointed out by the Astra 6.2 referee of v1.1.0.
+     Gemini 4 Neon independently suggested the same family with general mass 2q in place of ½ (MULTI.md,
+     Proposition R1).
      Take a = ½ and m + 2 atoms, X = (½, 0, 1/(2m), …, 1/(2m)) and Y = (0, ½, 1/(2m), …, 1/(2m)). Then K = ½,
      Z is uniform on the last m atoms, and K² H_γ(Z) = ¼ log m. But
      H_γ(X) = H_γ(Y) = (γ log 2 − log(1 + m^{1−γ}))/(γ − 1) < γ log 2/(γ − 1). So the inequality fails as soon as
@@ -287,8 +298,9 @@ Tsallis γ = 10 point (with an interval enclosure) and the high-dimensional fami
      at 50 digits. It found no violation for γ = 1.2 (n = 2 and n = 3; best D = 6.52·10⁻¹⁰ and 4.59·10⁻⁸) or for
      γ = 0.7 (n = 2). For γ = 1.4 it finds a near-uniform violation (n = 2, D = −1.44·10⁻¹²), as the two-point
      analysis predicts. For two-point laws the inequality holds at γ = 1 (Theorem 1) and fails for γ > 2 log 2.
-     Whether it holds at γ = 1.2, where no failure was found, or anywhere else in (1, 2 log 2], is open. For γ < 1
-     we know of no violation.
+     v1.1.0 left the range (1, 2 log 2] open for two-point laws. **v1.2.0 settles it:** on two points the Rényi
+     analogue holds for every 0 < γ ≤ 2 log 2 and any number of distributions (Theorem R2 of [MULTI.md](MULTI.md),
+     a paper proof, not machine-checked). For γ < 1 and n ≥ 3 it is still open; we know of no violation.
 2. **Tsallis entropy T_γ(P) = (1 − Σ P_i^γ)/(γ − 1): false at γ = 10.** Take n = 2, X = (0.124915, 0.875085),
    Y = (0.257893, 0.742107) and a = 0.995 = 199/200, all exact decimals. Then D = −4.68254906912·10⁻⁷ and
    K = 0.999732689329, at 50 and at 100 digits.
@@ -391,3 +403,34 @@ archived here). Use a high working precision (we used 250 digits) for the sandwi
 `chain.py` does, that no computed eigenvalue of M is nonpositive and that the log-determinant residual is small.
 The float scripts restrict the sandwiched mean to a ≥ 0.5. `qmp.mean` computes the displayed σ…ρ…σ ordering;
 `qlib.mean` computes the isospectral ρ…σ…ρ ordering, and `qlib.mean2` the displayed one.
+
+## 9. Lean formalization (v1.2.0)
+
+The Lake project [`quantum-lean/`](quantum-lean/README.md) proves Theorem 2 for all five means, with no `sorry` and
+only the axioms propext, Classical.choice and Quot.sound. Entropy is −tr(A log A) with 0 log 0 = 0, matrix functions
+are the continuous functional calculus on Hermitian matrices, and real powers use 0⁰ = 1.
+
+| Result | Lean theorem (`FriedanQ`) | Hypotheses |
+| --- | --- | --- |
+| Friedan's question (§1), MathOverflow 138395 restated literally | `friedan_question_check` (from `friedan_hamiltonian`) | Hermitian H₀, H₁ on ℂⁿ, n ≥ 1, 0 ≤ α ≤ 1 |
+| Theorem 2, log-Euclidean | `friedan_LE` | faithful ρ, σ, 0 ≤ a ≤ 1 |
+| Theorem 2, α-z (any z > 0) | `friedan_alphaZ` | faithful, 0 ≤ a ≤ 1 |
+| Theorem 2, Petz | `friedan_petz` (z = 1) | faithful, 0 ≤ a ≤ 1 |
+| Theorem 2, sandwiched | `friedan_sandwiched` (z = a, displayed ordering) | faithful, 0 < a ≤ 1 |
+| Theorem 2, Kubo–Ando | `friedan_KA`, restated as `kuboAndo_check` | faithful, 0 ≤ a ≤ 1 |
+| Corollary B, α-z family (direct formula) | `friedan_alphaZ_psd`, restated as `alphaZ_psd_check` | positive semidefinite ρ, σ, 0 ≤ a ≤ 1, z > 0 |
+| Proposition A (log form, positive spectra) | `sortedQ`, `vecQ` | positive spectra, weak majorization of logarithms |
+
+In `friedan_alphaZ_psd` the mean is the formula (ρ^{a/2z} σ^{(1−a)/z} ρ^{a/2z})^z evaluated at ρ and σ. For
+0 < a < 1 this is the ε-limit of Corollary B; at a = 1 it is ρ and at a = 0 it is σ (0⁰ = 1). If K = 0 the Lean
+term K² S(K⁻¹M) is 0, matching the convention of Corollary B.
+
+**Where the formal route differs from §3.** Step 1 uses Ky Fan's maximum principle (atlas-lean, vendored), Horn's
+inequality and compound matrices (physlib), and Mathlib's Löwner–Heinz inequality, as cited in §3; for Kubo–Ando,
+Λᵏ(σ #_a ρ) = Λᵏσ #_a Λᵏρ is proved from physlib's compound-matrix lemmas. Step 3 uses a sharper core inequality,
+(1 − u + v) η(v) ≤ (1 + u − v) η(u) for 0 < v ≤ u with u + v ≤ 1 (`pair_core`), in place of B ≥ B₂ + Δ; it also
+reduces to Lemma C. Step 4 does not cite MOA 3.A.8 or Schur–Ostrowski: it moves along the segment from x to y and
+sums by parts (`G_le`). For faithful states every mean is positive definite, so the zero-eigenvalue step of
+Proposition A is not needed; the positive semidefinite α-z case perturbs the states instead,
+ρ_t = (ρ + tI)/(1 + nt), and passes to the limit by continuity of the functional calculus. Theorem 1 enters through
+`FriedanQ/Classical.lean`, our classical proof ported to Lean v4.36 (the proof body of `FriedanEntropy/Proof.lean`).

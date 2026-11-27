@@ -1,0 +1,33 @@
+## Root project (Lean v4.33.1, Mathlib 0df444a), 2026-11-27T11:09:07Z, load 13.43
+$ lake build
+Build completed successfully (8715 jobs).
+exit 0
+$ lake env lean scripts/Check.lean
+'OMA.S_mo_138395.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'friedan_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ lake env lean scripts/CheckMulti.lean
+'check_theoremM' depends on axioms: [propext, Classical.choice, Quot.sound]
+'check_m2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanMulti.theoremM' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+
+## quantum-lean (Lean v4.36.0, Mathlib fc4f59e577, physlib edc607c)
+$ lake build
+info: FriedanQ/Check.lean:80:0: 'FriedanQ.friedan_question_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FriedanQ/Check.lean:81:0: 'FriedanQ.alphaZ_psd_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: FriedanQ/Check.lean:82:0: 'FriedanQ.kuboAndo_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (18307 jobs).
+exit 0
+$ lake env lean <scratch file: import FriedanQ, then #print axioms for each of the 8 names below>
+'FriedanQ.friedan_LE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_hamiltonian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_alphaZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_petz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_sandwiched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_KA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FriedanQ.friedan_alphaZ_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Friedan.main_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842 physlib edc607c2e6cbcc2f9c40c750e5c10a8490d32470

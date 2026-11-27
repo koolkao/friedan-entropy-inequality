@@ -1,0 +1,6 @@
+(a) E(1) = 0  E'(1) = 0  E''(1) = 0
+    numeric E'(1), E''(1) at 60 digits: 0 0
+(b) E''' < 0 on [0.98, 1]: True None boxes 63
+(c) E > 0 on [1e-3, 0.98]: True None boxes 498377
+(d) margin (1-1/c) - (7/2) r0^(2-c) = [0.22819202856475955704056915704674478, 0.22819202856475955704056915704713921]
+ALL ASSERTS PASSED

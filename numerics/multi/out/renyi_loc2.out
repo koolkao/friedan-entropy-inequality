@@ -1,0 +1,21 @@
+n=2 p=0.5 threshold 1.386294361118987 2log2 1.3862943611198906
+n 2 min local threshold 1.3862943611185572 at P [0.5 0.5]
+Traceback (most recent call last):
+  File "numerics/multi/renyi_loc2.py", line 31, in <module>
+    o = minimize(f, np.log(best[1]), method='Nelder-Mead', options={'xatol': 1e-9, 'fatol': 1e-12, 'maxiter': 3000})
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/scipy/optimize/_minimize.py", line 772, in minimize
+    res = _minimize_neldermead(fun, x0, args, callback, bounds=bounds,
+                               **options)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/scipy/optimize/_optimize.py", line 877, in _minimize_neldermead
+    fxr = func(xr)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/scipy/optimize/_optimize.py", line 561, in function_wrapper
+    fx = function(np.copy(x), *(wrapper_args + args))
+  File "numerics/multi/renyi_loc2.py", line 30, in <lambda>
+    f = lambda v: thr(np.maximum(np.exp(v-v.max())/np.exp(v-v.max()).sum(),1e-9))
+                  ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "numerics/multi/renyi_loc2.py", line 20, in thr
+    if ms[i] >= -1e-13 and ms[i+1] < -1e-13: return brentq(lambda g: margin(P, g)+1e-14, gs[i], gs[i+1])
+                                                    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/scipy/optimize/_zeros_py.py", line 858, in brentq
+    r = _zeros._brentq(f, a, b, xtol, rtol, maxiter, args, full_output, disp)
+ValueError: f(a) and f(b) must have different signs

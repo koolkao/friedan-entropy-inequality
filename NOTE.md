@@ -37,7 +37,7 @@ This is the inequality asked about by Daniel Friedan on MathOverflow
   and the inequality is trivial.
 - Friedan also restates the inequality for commuting Hamiltonians (it is the same inequality with full
   supports), and asks whether it extends to non-commuting ones. This note does not treat that quantum question.
-  [QUANTUM.md](QUANTUM.md) answers it on paper (Theorem 2, not machine-checked), using the Theorem and Lemma C below.
+  [QUANTUM.md](QUANTUM.md) answers it (Theorem 2, machine-checked in `quantum-lean/` since v1.2.0), using the Theorem and Lemma C below. [MULTI.md](MULTI.md) extends the Theorem to m distributions (Theorem M, Lean-checked).
 
 Write η(t) = −t log t (η(0) = 0), which is concave on [0, ∞). Recall η(xy) = x η(y) + y η(x).
 
