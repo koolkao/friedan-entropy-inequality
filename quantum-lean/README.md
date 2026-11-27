@@ -1,4 +1,4 @@
-# quantum-lean: Lean 4 proof of Theorem 2 (quantum Friedan inequality)
+# quantum-lean: Lean 4 proofs of Theorem 2 and of quantum Theorem M (quantum Friedan inequality)
 
 This folder is a separate Lake project. It machine-checks Theorem 2 of [../QUANTUM.md](../QUANTUM.md): for faithful
 density matrices ρ, σ and 0 ≤ a ≤ 1 (0 < a ≤ 1 for the sandwiched mean), a S(ρ) + (1 − a) S(σ) ≥ K² S(M/K) with
@@ -6,9 +6,14 @@ K = tr M, for the five weighted geometric means M of QUANTUM.md, including Fried
 138395) in its finite-dimensional Hamiltonian form. For the α-z family (Petz and sandwiched included) it also covers
 positive semidefinite, not necessarily faithful, states.
 
+Since v1.3.0 it also machine-checks quantum Theorem M of [../QUANTUM.md](../QUANTUM.md) §10 for m faithful
+states: the log-Euclidean mean (with Friedan's Hamiltonian form for m Hamiltonians) and the multivariate product
+means (X*X)^z, X = ρ₁^{a₁/2z} ⋯ ρ_m^{a_m/2z}, any z > 0 (library `FriedanQM`, below; in Lean the states are
+indexed by `Fin (m + 1)`, i.e. ρ₀, …, ρ_m).
+
 It uses Lean v4.36.0, Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (tag v4.36.0) and
 [physlib](https://github.com/leanprover-community/physlib) at `edc607c2e6cbcc2f9c40c750e5c10a8490d32470`. The main
-project at the repository root (Theorem 1 and Theorem M) uses Lean v4.33.1 and an older Mathlib. Compiled Mathlib
+project at the repository root (Theorem 1, Theorem M and Theorem R2) uses Lean v4.33.1 and an older Mathlib. Compiled Mathlib
 works only with the Lean version it was built for, so the two projects are built separately.
 
 ## What is proved
@@ -64,7 +69,54 @@ which `friedan_question_check` is derived.
 files contain `sorry`, in declarations this project does not use; `#print axioms` would show `sorryAx` if any
 were used.)
 
+## Quantum Theorem M: m states (`FriedanQM`, v1.3.0)
+
+Declarations in namespace `FriedanQ` (theorems) and `FriedanQMCheck` (statement checks). Weights aⱼ ≥ 0 with
+Σⱼ aⱼ = 1; states faithful density matrices (positive definite, trace 1).
+
+| Result (QUANTUM.md §10) | Theorem | File |
+| --- | --- | --- |
+| Theorem QM, log form, positive spectra, m spectra | `sortedQM`, `vecQM` | `FriedanQM/VecQM.lean` |
+| log-Euclidean mean exp(Σⱼ aⱼ log ρⱼ), m states | `friedan_LE_multi` | `FriedanQM/MatrixLEM.lean` |
+| Friedan's form for m Hamiltonians: Σⱼ aⱼ S(Hⱼ) ≥ K² S(H_a) | `friedan_hamiltonian_multi` | `FriedanQM/HamiltonianM.lean` |
+| product mean (X*X)^z, X = ρ₀^{a₀/2z} ⋯ ρ_m^{a_m/2z}, any z > 0, m + 1 states | `friedan_product_multi` | `FriedanQM/ProductM.lean` |
+
+The product theorem is stated for the order of the index; every other ordering is the same theorem for a
+re-indexed family. The m-term Ky Fan inequality (`kyfan_pref_multi`) and the m-factor Horn inequality
+(`horn_log_multi`) are proved by induction from the two-term versions used for Theorem 2 (`ky_fan_eigenvalues₀`,
+vendored; `horn_subset`, from physlib's Horn inequality). Theorem M enters through `FriedanMulti/`, a port of
+`../FriedanMulti/{Statement,Calc,Induction,Main}.lean` to Lean v4.36: `Statement` and `Calc` are unchanged;
+`Induction` imports `FriedanQ.Classical` instead of `FriedanEntropy.Proof` and spells out one continuity proof;
+`Main` spells out one continuity proof with explicit `f :=` arguments. The Rényi files of `../FriedanMulti` are not
+ported. Not formalized: the Karcher-mean corollary, the remarks of QUANTUM.md §§10.3–10.4 and non-faithful states.
+
+**Statement check** (`FriedanQM/Check.lean`, built with the library). With S(A) = −re tr(A · cfc log A),
+Z(H) = re tr e^{−H} and ρ_H = Z(H)⁻¹ e^{−H} written out:
+
+- `hamiltonians_check`: m Hermitian H₁, …, H_m on ℂⁿ (n ≥ 1), H_a = Σⱼ aⱼHⱼ, K = Z(H_a)/∏ⱼ Z(Hⱼ)^{aⱼ}:
+  K² S(ρ_{H_a}) ≤ Σⱼ aⱼ S(ρ_{Hⱼ}) (in the file, the local `S H` denotes S(ρ_H)).
+- `logEuclidean_check`: M = exp(Σⱼ aⱼ log ρⱼ), K = re tr M: K² S(K⁻¹M) ≤ Σⱼ aⱼ S(ρⱼ).
+- `product_check`: m + 1 states, X the list product `(List.ofFn fun j => ρⱼ^{aⱼ/2z}).prod`, M = (Xᴴ X)^z;
+  `product3_check`: three states with X = ρ₀^{a₀/2z} ρ₁^{a₁/2z} ρ₂^{a₂/2z} written out.
+
+The conclusions do not assert K > 0, and need not: the hypotheses (trace one, Σ aⱼ = 1) force n ≥ 1 and m ≥ 1, and
+M is positive definite (the exponential of a Hermitian matrix, or a positive power of Xᴴ X with X invertible), so
+K = re tr M = tr M > 0 and K⁻¹ • M = M/tr M; Lean's 0⁻¹ = 0 never enters.
+
+    $ lake build
+    'FriedanQMCheck.hamiltonians_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQMCheck.logEuclidean_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQMCheck.product3_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQMCheck.product_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQ.friedan_product_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQ.friedan_LE_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+    'FriedanQ.friedan_hamiltonian_multi' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+`FriedanMulti.theoremM` (the port) has the same three axioms (`../reviews/v1.3/build-and-axioms.txt`).
+
 ## Files
+
+Files are in `FriedanQ/` unless marked "(from `quantum-lean/`)" or starting with `FriedanQM/`.
 
 | File | Content | Origin |
 | --- | --- | --- |
@@ -77,6 +129,9 @@ were used.)
 | `KuboAndo.lean`, `KAMain.lean` | Kubo–Ando mean: Löwner–Heinz bound and compound matrices | ours, using Mathlib's Löwner–Heinz and physlib's compound matrices |
 | `Vendor/KyFan.lean` | Ky Fan's maximum principle | vendored from atlas-lean (below) |
 | `Check.lean` | statement checks and `#print axioms` | ours |
+| `FriedanMulti/*.lean` (from `quantum-lean/`) | Theorem M (m distributions), port of the root project's `FriedanMulti/` | ours; changes listed in the section above |
+| `FriedanQM/VecQM.lean`, `MatrixLEM.lean`, `HamiltonianM.lean`, `ProductM.lean` | quantum Theorem M (m states) | ours, using the vendored Ky Fan and physlib's Horn inequality as for Theorem 2 |
+| `FriedanQM/Check.lean` | statement checks for quantum Theorem M and `#print axioms` | ours |
 
 The Lean route differs from the paper in Steps 2–4 of QUANTUM.md. Step 3 uses a sharper core inequality
 (`pair_core`: for 0 < v ≤ u and u + v ≤ 1, (1 − u + v) η(v) ≤ (1 + u − v) η(u)) in place of B ≥ B₂ + Δ. Step 4
@@ -104,12 +159,16 @@ semidefinite α-z case is obtained by perturbing the states, ρ_t = (ρ + tI)/(1
   byte for byte with the upstream file at that commit.
 - **Mathlib** (Apache License 2.0). Used among others: the continuous functional calculus on matrices, the
   Löwner–Heinz inequality `CFC.rpow_le_rpow`, eigenvalue and trace lemmas.
-- Everything else in `FriedanQ/` is ours, under the Apache License 2.0 of this repository (`../LICENSE`).
+- Everything else in `FriedanQ/`, `FriedanMulti/` and `FriedanQM/` is ours, under the Apache License 2.0 of this
+  repository (`../LICENSE`). `FriedanQM/` and `FriedanMulti/` vendor no further code. `FriedanQM/` uses the same
+  vendored Ky Fan file and the same physlib dependency as `FriedanQ/`; `FriedanMulti/` uses only Mathlib and
+  `FriedanQ.Classical`.
 
 ## AI assistance and review
 
-`FriedanQ/` was developed with AI assistance (Claude). The v1.2 release, including this project, was reviewed by
-two automated AI referees, Astra 6.2 and Gemini 4 Neon (`../reviews/v1.2/`, answered in
+`FriedanQ/`, `FriedanMulti/` and `FriedanQM/` were developed with AI assistance (Claude). The v1.2 release
+(`FriedanQ/`) and the v1.3 release (`FriedanMulti/`, `FriedanQM/`) were each reviewed by two automated AI referees,
+Astra 6.2 and Gemini 4 Neon, separately (`../reviews/v1.2/`, `../reviews/v1.3/`, answered in
 `../REVIEW-RESPONSES.md`); this is not human peer review. Credits for each contribution are in the root README
 (`../README.md`, "Credits and license"). The author is responsible for the content.
 
@@ -121,8 +180,12 @@ dependencies, all public GitHub URLs).
 
     cd quantum-lean
     lake exe cache get    # download the prebuilt Mathlib for v4.36.0
-    lake build            # builds FriedanQ and the physlib modules it imports, and prints the axioms
+    lake build            # builds FriedanQ, FriedanMulti, FriedanQM and the physlib modules they import,
+                          # and prints the axioms of the Check files
 
 In our environment the build reused an already compiled Mathlib at the same commit (through symlinked
 `.lake/packages`) and compiled the `FriedanQ` modules in about 2 minutes. They have about 3,000 lines of our own (1,391 of them the
-classical port) plus 539 vendored lines. A fresh clone was not built, because that would download a new Mathlib.
+classical port) plus 539 vendored lines. `FriedanMulti/` (738 lines) and `FriedanQM/` (597 lines) add about 1.5
+minutes. For v1.3.0 a fresh clone of the repository was also built, with the already compiled packages copied into
+its `.lake/packages` (no download; log at the end of `../reviews/v1.3/build-and-axioms.txt`). `lake exe cache get`
+itself was not exercised.

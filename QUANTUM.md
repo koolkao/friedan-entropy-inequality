@@ -1,6 +1,7 @@
-# Friedan's inequality for non-commuting density matrices (Theorem 2)
+# Friedan's inequality for non-commuting density matrices (Theorem 2, and m states)
 
 Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0 as a paper proof; machine-checked in v1.2.0.
+m states (§10) added in v1.3.0.
 
 > **Status (v1.2.0): Theorem 2 is machine-checked in Lean 4** for all five means, in the separate Lake project
 > [`quantum-lean/`](quantum-lean/README.md) (Lean v4.36.0, Mathlib `fc4f59e577`, physlib `edc607c`). This includes
@@ -9,6 +10,12 @@ Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0 as a pape
 > §9 lists the Lean theorems and says where the formal route differs from the paper proof below, which we keep.
 > **Not machine-checked:** Corollary B for the log-Euclidean and Kubo–Ando means (non-faithful states), the
 > remarks of §5 and the side findings of §6.
+>
+> **New in v1.3.0 (§10): m states.** Theorem QM extends Proposition A to m faithful states, with the classical
+> Theorem M of MULTI.md in place of Theorem 1. Its log-Euclidean (Friedan's form with m Hamiltonians) and
+> multivariate product-mean corollaries are machine-checked (library `FriedanQM` in `quantum-lean/`). The
+> weighted Karcher mean (Corollary QM-K, using a published log-majorization of Hiai and Lim) and the remarks of
+> §§10.3–10.4 are paper proofs only.
 >
 > In v1.1.0 Theorem 2 was a paper proof only. Its proof uses two results from the classical part, Theorem 1 itself
 > and Lemma C of NOTE.md §6, together with standard matrix inequalities (Ky Fan, Horn, Ando–Hiai). In the Lean
@@ -19,7 +26,10 @@ Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0 as a pape
 > Gemini 4 Neon judged the proof correct; a first Gemini pass on an earlier draft found boundary gaps, since repaired.
 > Astra 6.2 and Gemini 4 Neon then reviewed the v1.1 release separately (`reviews/v1.1/`). The Lean formalization
 > of v1.2.0 was also developed with AI assistance (Claude), and Astra 6.2 and Gemini 4 Neon reviewed the v1.2 release
-> separately (`reviews/v1.2/`). Both rounds are answered in `REVIEW-RESPONSES.md`. These are not human peer review. The author is responsible for the content.
+> separately (`reviews/v1.2/`). The m-state results of §10 were developed with AI assistance (Claude) and checked
+> by Fable 5.2, Astra 6.2 and Gemini 4 Neon as referees of the draft (all three: correct; `reviews/qm-r1/`); the v1.3
+> release was reviewed separately by Astra 6.2 and Gemini 4 Neon (`reviews/v1.3/`). All rounds are answered in
+> `REVIEW-RESPONSES.md`. These are not human peer review. The author is responsible for the content.
 
 ## 1. The question
 
@@ -434,3 +444,226 @@ sums by parts (`G_le`). For faithful states every mean is positive definite, so 
 Proposition A is not needed; the positive semidefinite α-z case perturbs the states instead,
 ρ_t = (ρ + tI)/(1 + nt), and passes to the limit by continuity of the functional calculus. Theorem 1 enters through
 `FriedanQ/Classical.lean`, our classical proof ported to Lean v4.36 (the proof body of `FriedanEntropy/Proof.lean`).
+
+## 10. m states: quantum Theorem M (v1.3.0)
+
+This section extends Theorem 2 from two states to m states, by combining Steps 2–4 above with the classical Theorem M
+of [MULTI.md](MULTI.md). Lean checks the vector log form of Theorem QM for positive output spectra and the full
+faithful-state statements of its log-Euclidean, Hamiltonian and product-mean corollaries (§10.5). The extension of
+Theorem QM to singular M with tr M > 0, the Karcher-mean corollary (Corollary QM-K) and §§10.3–10.4 are paper
+proofs only.
+
+### 10.1 Statements
+
+Let n, m ≥ 1, let ρ₁, …, ρ_m be faithful density matrices on ℂⁿ, let a₁, …, a_m ≥ 0 with Σⱼ aⱼ = 1, and let
+p⁽ʲ⁾₁ ≥ … ≥ p⁽ʲ⁾_n be the eigenvalues of ρⱼ. Put
+
+  c_i = ∏ⱼ (p⁽ʲ⁾_i)^{aⱼ}  (i = 1, …, n),
+
+so c₁ ≥ … ≥ c_n > 0 (each factor is decreasing in i and aⱼ ≥ 0). For n = 1 everything below is trivial (both sides
+are 0).
+
+**Theorem QM (spectral form, m states).** Let M be a positive semidefinite n × n matrix with eigenvalues
+μ₁ ≥ … ≥ μ_n such that
+
+  ∏_{i≤k} μ_i ≤ ∏_{i≤k} c_i  for k = 1, …, n.                                       (W_m)
+
+If K = tr M > 0, then Σⱼ aⱼ S(ρⱼ) ≥ K² S(M/K).
+
+For m = 2 this is Proposition A.
+
+**Corollary QM-LE (log-Euclidean mean; Friedan's form with m Hamiltonians).** For M = exp(Σⱼ aⱼ log ρⱼ) and
+K = tr M: Σⱼ aⱼ S(ρⱼ) ≥ K² S(M/K). Equivalently, for Hermitian n × n matrices H₁, …, H_m (commuting or not), with
+Z(H) = tr e^{−H}, ρ_H = e^{−H}/Z(H), S(H) = S(ρ_H), H_a = Σⱼ aⱼHⱼ and K = Z(H_a)/∏ⱼ Z(Hⱼ)^{aⱼ}:
+
+  Σⱼ aⱼ S(Hⱼ) ≥ K² S(H_a).
+
+(Since log ρ_{Hⱼ} = −Hⱼ − log Z(Hⱼ)·I, the mean is M = e^{−H_a}/∏ⱼ Z(Hⱼ)^{aⱼ}, so tr M = K and M/K = ρ_{H_a}. This
+identity does not use Σⱼ aⱼ = 1.)
+
+**Corollary QM-P (multivariate product means).** For z > 0 and any ordering of the states, put
+X = ρ₁^{a₁/2z} ρ₂^{a₂/2z} ⋯ ρ_m^{a_m/2z} and M = (X*X)^z. Then Σⱼ aⱼ S(ρⱼ) ≥ K² S(M/K), K = tr M. For m = 2 this
+is the α-z family of §1, hence Petz (z = 1) and sandwiched (z = a₁ > 0, with ρ₁ the inner state; see Remark 4 of
+§10.4). These products are the ones in multivariate log-majorizations of Araki–Lieb–Thirring type (Horn's inequality for m
+factors). For m ≥ 3 they are not the expressions in the multivariate Golden–Thompson inequality of
+Sutter–Berta–Tomamichel (2017), which averages over complex powers.
+
+**Corollary QM-K (weighted Karcher mean; paper proof, not machine-checked).** Let G = G_a(ρ₁, …, ρ_m) be the weighted
+Karcher (Riemannian, Cartan) mean: the unique positive definite solution X of Σⱼ aⱼ log(X^{1/2} ρⱼ^{−1} X^{1/2}) = 0,
+equivalently the minimizer of Σⱼ aⱼ δ²(X, ρⱼ) for the Riemannian trace metric (Hiai 2024, §5, eq. (5.1)). Then
+K = tr G > 0 and Σⱼ aⱼ S(ρⱼ) ≥ K² S(G/K). For m = 2, G_{(1−a, a)}(σ, ρ) = σ #_a ρ, so this is the Kubo–Ando case of
+Theorem 2.
+
+### 10.2 Proofs
+
+*Step 1 ((W_m) for the LE and product means; known).* Faithful states make both means positive definite, so K > 0,
+and the determinant gives equality in (W_m) at k = n.
+- **LE.** log spec M = spec(Σⱼ aⱼ log ρⱼ), and the eigenvalues of aⱼ log ρⱼ are aⱼ log p⁽ʲ⁾ in decreasing order
+  (aⱼ ≥ 0). Ky Fan's majorization for m Hermitian summands, λ(Σⱼ Gⱼ) ≺ Σⱼ λ(Gⱼ), is stated after MOA 6.A.6 (p. 210)
+  as an immediate consequence of the two-summand case (Fan 1949). It gives
+  Σ_{i≤k} λ_i(Σⱼ aⱼ log ρⱼ) ≤ Σⱼ aⱼ Σ_{i≤k} log p⁽ʲ⁾_i. Exponentiate. The same statement, for probability measures, is
+  the last log-majorization in Hiai–Lim (2018), Theorem 4.1.
+- **Product means.** spec(X*X) = s(X)², where s are the singular values. Horn's inequality for m factors,
+  ∏_{i≤k} s_i(A₁⋯A_m) ≤ ∏_{i≤k} s_i(A₁)⋯s_i(A_m), is MOA 9.H.1.b (p. 339), "an obvious extension" of the
+  two-factor case (Horn 1950). It needs no relation between the factors, and the partial products need not be
+  Hermitian. With s(ρⱼ^{aⱼ/2z}) = (p⁽ʲ⁾)^{aⱼ/2z} in decreasing order, ∏_{i≤k} λ_i(X*X) ≤ ∏_{i≤k} c_i^{1/z}. Raise
+  to the power z > 0, using λ_i(N^z) = λ_i(N)^z for N ≥ 0.
+
+So Step 1 is in print. We gave the inductions (from the two-term Ky Fan and Horn inequalities) only because the
+Lean proof uses them.
+
+*Step 2 (from (W_m) to the aligned classical bound).* This is Steps 2–4 of §3, which never use m. Let μ > 0 first.
+With x = log μ and y = log c, both sorted decreasingly, (W_m) says x ≺_w y. The function
+g(x) = (Σ e^{x_i})² H(softmax x) is increasing in each coordinate and Schur-convex (Steps 2–3), so it preserves ≺_w
+(Step 4), and K² S(M/K) = g(log μ) ≤ g(log c) = K_c² H(c/K_c) with K_c = Σ c_i. Each side is normalized by its own
+trace. Zero eigenvalues of M are handled by the μ^ε perturbation of Step 4 verbatim (c_n > 0 by faithfulness).
+
+*Step 3 (classical Theorem M at the aligned spectra).* c is the vector z of Theorem M (MULTI.md) for the m
+probability vectors p⁽¹⁾, …, p⁽ᵐ⁾, which have positive entries. Theorem M gives
+K_c² H(c/K_c) ≤ Σⱼ aⱼ H(p⁽ʲ⁾) = Σⱼ aⱼ S(ρⱼ). ∎ (Theorem QM, Corollaries QM-LE and QM-P.)
+
+*Alignment for m ≥ 3.* Sorting is used only in Step 1 (Ky Fan and Horn compare the top-k block of the mean with the
+top-k block of each state, so every p⁽ʲ⁾ is sorted decreasingly) and in Step 2 (log c is then sorted). Theorem M
+holds for every m-tuple of probability vectors, so Step 3 needs no alignment hypothesis and no rearrangement
+argument. Nothing changes between m = 2 and m ≥ 3.
+
+*Zero weights; where Σⱼ aⱼ = 1 is used.* A state with aⱼ = 0 contributes the factor 1 to c and nothing to either
+side; for the product mean, ρⱼ^0 = I. The normalization Σⱼ aⱼ = 1 is used only in Theorem M (and in the bound
+K ≤ 1 of Remark 2), not in Step 1, Step 2 or the Hamiltonian identity.
+
+*Proof of Corollary QM-K.* G is positive definite, so K > 0. It suffices to show (W_m) for G; then Theorem QM
+applies. Two published routes give it.
+- Hiai–Lim (2018), Theorem 4.1, for every integrable probability measure µ on the positive definite matrices:
+  λ(G(µ)) ≺_log λ(G(µ^r)^{1/r}) ≺_log λ(exp ∫ log A dµ(A)) ≺_log G(λ_*µ), 0 < r < 1. Take µ = Σⱼ aⱼ δ_{ρⱼ}. Then
+  G(µ) = G_a(ρ₁, …, ρ_m), and by their Proposition 3.2 the barycenter G(λ_*µ) of the eigenvalue vectors is computed
+  coordinatewise, so it equals (∏ⱼ λ_i(ρⱼ)^{aⱼ})_i = c. Hence λ(G) ≺_log c, which is (W_m) with equality at k = n.
+  Hiai–Lim work with real positive definite matrices; their Remark 4.2 states that the eigenvalue results hold for
+  complex positive definite matrices.
+- For complex matrices directly: Hiai (2024), Theorem 5.1, (5.7) with p = 1, gives G_ω(A₁, …, A_N) ≺_log
+  exp(Σⱼ wⱼ log Aⱼ) for complex positive definite A₁, …, A_N and every weight vector ω (Hiai attributes it to
+  Hiai–Petz 2012, Remark 3.8; it rests on Yamazaki's multivariate Ando–Hiai inequality and on the compatibility of
+  the Karcher mean with antisymmetric tensor powers, Bhatia–Karandikar 2012). With Step 1 for the LE mean,
+  ∏_{i≤k} λ_i(G) ≤ ∏_{i≤k} λ_i(LE) ≤ ∏_{i≤k} c_i. ∎
+
+We take the log-majorization for the Karcher mean from these papers and did not re-prove it. The theorem numbers for
+Hiai–Lim (2018) are those of arXiv:1710.00494v1, and for Hiai (2024) those of arXiv:2402.16067v3; we read the arXiv
+versions, not the published ones.
+
+### 10.3 Further means satisfying (W_m) (remarks; paper only)
+
+Theorem QM needs only *weak* log-majorization, which is transitive. So every positive definite M whose spectrum is
+weakly log-majorized by that of the LE mean satisfies (W_m) (by Step 1), and the inequality holds for it. In print:
+
+1. **Lim–Pálfia power means of negative order.** For 0 < t ≤ 1, the power mean P_{−t}(ω; ρ₁, …, ρ_m) of Lim–Pálfia
+   (2012) satisfies P_{−t}(ω; A^p)^{1/p} ≺_wlog exp(Σⱼ wⱼ log Aⱼ) for p > 0 (Jeong–Kim 2023, Proposition 3.3,
+   (3.6); complex positive definite matrices). Take p = 1. Only the weak form can hold (their Remark 3.4:
+   det P_{−t} ≤ ∏ⱼ (det Aⱼ)^{wⱼ}). Positive orders P_t, t > 0, lie above the Karcher mean and are not covered.
+2. **Quasi-arithmetic power means F(p) = (Σⱼ aⱼ ρⱼ^p)^{1/p}, p < 0** (the harmonic mean is p = −1). Bhatia–Grover
+   (2012) prove that each eigenvalue λ_i(F(p)) is increasing in p on ℝ, for two matrices (Theorem 1) and, "by the
+   same argument", for m matrices (§3, Remark 1); F(p) → exp(Σⱼ aⱼ log ρⱼ) as p → 0 (Bhagwat–Subramanian 1978, as
+   quoted in their Remark 2). So for p < 0, λ_i(F(p)) ≤ λ_i(LE) for every i, which gives (W_m). The m-matrix case
+   is a remark in Bhatia–Grover, not a displayed theorem.
+3. For p > 0, and in particular for the arithmetic mean Σⱼ aⱼρⱼ, (W_m) fails in general: for commuting states, in
+   their common eigenbasis, det F(p) = ∏_i (Σⱼ aⱼ (ρⱼ)_{ii}^p)^{1/p} ≥ ∏ⱼ (det ρⱼ)^{aⱼ} = ∏ c_i, with equality only
+   if all ρⱼ with aⱼ > 0 coincide (power mean versus geometric mean, coordinate by coordinate). (The inequality itself is a different matter and is not claimed here.)
+
+For the Ando–Li–Mathias and Bini–Meini–Poloni means we found no log-majorization by the LE mean in print, so we make
+no claim for them.
+
+### 10.4 Remarks
+
+1. **A common upper bound from aligned commuting states.** For every M satisfying (W_m), the right side is at most
+   g(log c), the value of the right side for the LE mean at the commuting configuration with aligned eigenbases and
+   the same spectra. The LE, product and Karcher means attain this benchmark on aligned commuting inputs; the
+   negative-order quasi-arithmetic means of §10.3 can stay strictly below it there.
+2. **K ≤ 1.** Weak log-majorization implies weak majorization (MOA 5.A.2.b), so K ≤ Σ c_i ≤ 1, the last step by the
+   weighted arithmetic–geometric mean inequality c_i ≤ Σⱼ aⱼ p⁽ʲ⁾_i.
+3. **Exponent 2 is sharp** for every m ≥ 2: take a₃ = … = a_m = 0 and use the two-state example of §5, Remark 2.
+4. **Orderings of the product mean.** For m ≥ 3 the spectrum of X*X can depend on the ordering of the factors.
+   Reversing the whole order does not change it: each factor is Hermitian, so the reversed product is X*, and X X*
+   and X*X have the same spectrum. Corollary QM-P covers every ordering, with each weight kept attached to its
+   state. For m = 2 with X = ρ₁^{a₁/2z} ρ₂^{a₂/2z}, X*X = ρ₂^{a₂/2z} ρ₁^{a₁/z} ρ₂^{a₂/2z}, and the sandwiched mean
+   is z = a₁ (a₁ > 0, ρ₁ the inner state).
+5. **Split and interleaved products** (Gemini 4 Neon). The proof of Corollary QM-P applies unchanged to
+   X = ∏_{t=1}^{L} ρ_{j_t}^{b_t/2z} with b_t ≥ 0 and Σ_{t: j_t = j} b_t = aⱼ, since Horn's inequality for L factors
+   gives the same right side c. Not formalized.
+6. **Negative z** (Gemini 4 Neon). For faithful states and z = −w < 0, (X*X)^{−w} = (YY*)^w with
+   Y = X^{−1} = ρ_m^{a_m/2w} ⋯ ρ₁^{a₁/2w}, which is isospectral to (Y*Y)^w, the product mean with z = w and the
+   reversed order. So negative z gives nothing new. Not formalized.
+7. **Non-faithful states.** Not claimed for the LE or Karcher means. For the LE mean, Σⱼ aⱼ log(ρⱼ + εI) =
+   (log ε) C + D_ε with C ≥ 0 whose kernel is the common support of the states with aⱼ > 0 (a state with zero weight
+   does not restrict it); the limit is a compression onto that support, but we have not written out the argument.
+   For the product means the formula is continuous on positive semidefinite matrices for fixed weights and fixed
+   z > 0, with ρⱼ^0 = I for aⱼ = 0, and the perturbation argument of §4 applies (K = 0 read as right side 0, since
+   K_ε² S(M_ε/K_ε) ≤ K_ε² log n). This is a paper argument; only faithful states are formalized.
+
+### 10.5 Lean formalization (v1.3.0)
+
+In [`quantum-lean/`](quantum-lean/README.md), library `FriedanQM` (Lean v4.36.0, Mathlib `fc4f59e577`, physlib
+`edc607c`), with no `sorry` and only the axioms propext, Classical.choice and Quot.sound. Conventions as in §9.
+
+| Result | Lean theorem | Hypotheses |
+| --- | --- | --- |
+| Theorem QM (vector log form, positive output spectra; singular M is paper only) | `FriedanQ.sortedQM`, `FriedanQ.vecQM` | positive spectra, weak majorization of logarithms, m spectra |
+| Corollary QM-LE | `FriedanQ.friedan_LE_multi`, restated as `FriedanQMCheck.logEuclidean_check` | m faithful states, aⱼ ≥ 0, Σ aⱼ = 1 |
+| Corollary QM-LE, Hamiltonian form | `FriedanQ.friedan_hamiltonian_multi`, restated as `FriedanQMCheck.hamiltonians_check` | m Hermitian H₁, …, H_m on ℂⁿ, n ≥ 1 |
+| Corollary QM-P | `FriedanQ.friedan_product_multi`, restated as `FriedanQMCheck.product_check` (any m) and `product3_check` (three states written out) | m + 1 faithful states in the order of the index, z > 0 |
+
+Every ordering of the states in Corollary QM-P is the Lean statement for a re-indexed family. The m-term Ky Fan and
+Horn inequalities are proved in Lean by induction from the two-term ones (`kyfan_pref_multi`, `horn_log_multi`),
+and Theorem M enters through `quantum-lean/FriedanMulti/`, our Lean proof of `../FriedanMulti` ported to v4.36.
+Corollary QM-K, the remarks of §10.3–10.4 and the non-faithful case are not formalized. We found no Lean
+formalization of the matrix Karcher mean.
+
+### 10.6 Numerical check
+
+`numerics/multi/quantum_m.py <seed> <trials> <digits>` (mpmath) draws random non-commuting faithful states
+(Haar-type unitaries by Gram–Schmidt), n = 2–5, m = 3–5, random weights (one weight set to 0 with probability 0.3),
+some near-pure states (eigenvalues down to 10⁻¹²), and evaluates the LE mean and product means in random orderings
+with z ∈ {0.3, 1, 2, 5}. Seeds 1–3 with 150 trials each at 50 digits (`out/quantum_m.out`), and seed 1 again at 100
+digits (`out/quantum_m_dps100.out`); both outputs were reproduced byte for byte on 27 November 2026. No violation of
+the inequality: the minimum deficit Σⱼ aⱼ S(ρⱼ) − K² S(M/K) is 1.7·10⁻⁷ (LE and product) at 50 digits, and 3.9·10⁻⁶
+(LE) and 3.5·10⁻⁶ (product) for seed 1 at 100 digits. The lines labelled "VIOLATION" in the 50-digit output are
+rounding in (W_m) at k = n, where (W_m) is an equality (the determinant): slacks down to −1.5·10⁻²⁹ for z = 0.3
+near pure states, where the 0.3-th power loses digits, always with a positive deficit. At 100 digits the worst slacks
+are −5·10⁻⁹⁴ (LE) and −4·10⁻⁸⁴ (product), and no line is flagged.
+
+### 10.7 Literature and novelty (m states)
+
+**Verdict: NOVEL AS FAR AS SEARCHED (27 November 2026)** for the entropy bounds of Theorem QM and Corollaries
+QM-LE, QM-P and QM-K with m ≥ 3 (not for the log-majorizations they use, which are published). They contain the
+two-state Theorem 2, which was itself novel as far as we searched (§7). For m ≥ 3 we found no earlier Friedan-type
+upper bound K² S(M/K) ≤ Σⱼ aⱼ S(ρⱼ) for these means, nor any other upper bound of the entropy of a normalized
+non-arithmetic mean M/tr M of several density matrices by Σⱼ aⱼ S(ρⱼ). (For the arithmetic mixture, concavity of S
+gives the opposite inequality, which is textbook.) Step 1
+is known, as credited above (MOA 6.A.6 and 9.H.1.b, Fan 1949, Horn 1950; Hiai–Lim 2018 Theorem 4.1 for the LE
+and Karcher log-majorizations). The new content is, as for m = 2, Steps 2–4 of §3 together with the classical
+Theorem M.
+
+*Searched, beyond the routes of §7:* the full texts of Hiai–Lim 2017 and 2018, Hiai 2024, Hiai–Seo–Wada 2019,
+Jeong–Kim 2023, Bhatia–Grover 2012, Sutter–Berta–Tomamichel 2017, Hiai–König–Tomamichel 2017 and Hiai 2010 §4.3;
+OpenAlex citers of eleven of these and related works, screened by title (entropy, information, Gibbs, partition);
+the arXiv API, zbMATH Open and web search, with queries combining entropy with Karcher mean, log-Euclidean,
+Cartan barycenter, multivariate geometric mean and log-majorization; and the StackExchange API (MathOverflow 138395
+unchanged, last activity 2 August 2014). Every hit concerned relative entropy, Rényi divergences, recoverability
+or conditional entropy. *Limitations:* no MathSciNet; Semantic Scholar not used; citer screens by title only; the
+published versions of Hiai–Lim 2018, Hiai 2024, Jeong–Kim 2023 and Bhatia–Grover 2012 were not seen (we read
+arXiv:1710.00494v1, 2402.16067v3, 2307.15315v1 and 1502.04497v1); Bhatia–Karandikar 2012 and Hiai–Petz 2012 were
+not obtained (their statements are quoted from the later papers, which we read).
+
+**References for this section** (DOIs checked on Crossref on 27 November 2026, no update or retraction notice;
+arXiv versions as stated)
+
+- R. Bhatia, P. Grover, Norm inequalities related to the matrix geometric mean, *Linear Algebra Appl.* 437 (2012)
+  726–733. doi:10.1016/j.laa.2012.03.001, arXiv:1502.04497.
+- F. Hiai, Log-majorization and matrix norm inequalities with application to quantum information, *Acta Sci.
+  Math. (Szeged)* 90 (2024) 527–549. doi:10.1007/s44146-024-00142-w, arXiv:2402.16067.
+- F. Hiai, Y. Lim, Log-majorizations for the (symplectic) eigenvalues of the Cartan barycenter, *Linear Algebra
+  Appl.* 553 (2018) 129–144. doi:10.1016/j.laa.2018.04.029, arXiv:1710.00494.
+- M. Jeong, S. Kim, Weak log-majorization and inequalities of power means, *Electron. J. Linear Algebra* 39 (2023)
+  607–620. doi:10.13001/ela.2023.8133, arXiv:2307.15315.
+- Y. Lim, M. Pálfia, Matrix power means and the Karcher mean, *J. Funct. Anal.* 262 (2012) 1498–1514.
+  doi:10.1016/j.jfa.2011.11.012.
+- D. Sutter, M. Berta, M. Tomamichel, Multivariate trace inequalities, *Commun. Math. Phys.* 352 (2017) 37–58.
+  doi:10.1007/s00220-016-2778-5, arXiv:1604.03023.
+- Fan (1949), Horn (1950) and Marshall–Olkin–Arnold (2011; here 5.A.2.b, 6.A.6 and 9.H.1.b) as in §7.

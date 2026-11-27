@@ -142,3 +142,88 @@ and the Hölder rearrangement of MULTI.md §5.3, and found them correct.
 - **Citations.** Harvey–Lawson, Bettiol–Kummer–Mendes, van Erven–Harremoës and Ferland were checked on Crossref
   (no update notices); Ferland's title and volume were corrected from Crossref (LAA 38, not 40). arXiv:2606.25042 was
   checked on the arXiv API.
+
+# Referee reports on the draft of QUANTUM.md §10 (quantum Theorem M): responses
+
+Three automated referees read the draft of §10 separately on 27 November 2026, from the text alone: Fable 5.2
+(`reviews/qm-r1/fable.md`), Astra 6.2 (`astra.md`) and Gemini 4 Neon (`gemini.md`). In the Astra and Gemini
+reports, `proof-clean.md` is the draft of §10 and `quantum-m2.md` is QUANTUM.md as of v1.2 (the draft called it
+`quantum-proof.md`). **Verdicts: all three CORRECT**, with minor issues only.
+
+| # | Finding (who) | Response |
+| --- | --- | --- |
+| 1 | Remark 4: "for m ≥ 3 different orderings give different spectra" is false as written; the spectrum *can* depend on the ordering, and reversing the whole order preserves it (X ↦ X*, each factor Hermitian) (Astra; Gemini: at most 3 distinct spectra for m = 3) | **Fixed** (§10.4, Remark 4). The sentence came from a suggestion in Fable's report (its item 5); it now reads as Astra proposes. |
+| 2 | Step 2 cites "Steps 2–4" although the last sentence of Step 4 uses the two-state theorem; confirm that the Lean lemma is stated for arbitrary sorted vectors (Fable) | **Fixed** in the draft before Astra and Gemini read it, and kept in §10.2. `G_le` is stated for arbitrary sorted x ≺_w y; `vecQM` applies it with y = Σⱼ aⱼ log p⁽ʲ⁾. |
+| 3 | Zero weights; where Σ aⱼ = 1 is used (Fable) | **Done** (§10.2, "Zero weights"). `FriedanMulti.theoremM` allows aⱼ ≥ 0. |
+| 4 | Non-faithful LE: the limit is a compression onto the common support *of the positive-weight states*; state ρ⁰ = I for the product means and the K = 0 convention (Fable, Astra, Gemini) | **Fixed** (§10.4, Remark 7). Non-faithful states remain not claimed for LE and Karcher; for the product means the argument is a paper sketch, and only faithful states are formalized. |
+| 5 | "Sandwiched (z = a)" needs a₁ > 0 and the inner-state convention (Fable, Gemini) | **Fixed** (Corollary QM-P and Remark 4). |
+| 6 | Sortedness of log c is convenient, not essential (Fable) | **Kept** as stated in §10.2 ("log c is then sorted"); the text no longer suggests it is essential. |
+| 7 | Remark 1 holds only for M satisfying (W_m) (Fable) | **Fixed** (§10.4, Remark 1). |
+| 8 | Sharpness for m ≥ 3 in one line (Fable) | **Done** (Remark 3). |
+| 9 | Karcher mean: keep it out of the statement until a source is checked (Fable); the direction Karcher ≺_log LE is right (Gemini) | **Resolved with a source.** Hiai–Lim 2018, Theorem 4.1 (arXiv v1, read in full; Remark 4.2 for complex matrices) and Hiai 2024, Theorem 5.1 give the log-majorization, so the Karcher case is now Corollary QM-K, labelled as a paper proof that cites them. We checked the quoted statements against the filed full texts. |
+| 10 | Report the numbers and the precision (Fable) | **Done** (§10.6), and both outputs were re-run and reproduced byte for byte. |
+| 11 | State n, m ≥ 1 explicitly (Gemini) | **Done** (§10.1). |
+| 12 | Golden–Thompson wording is loose for m ≥ 3 (Gemini) | **Fixed**: the products are described as those of Araki–Lieb–Thirring-type log-majorizations, and the text says they are not the expressions in Sutter–Berta–Tomamichel's multivariate Golden–Thompson inequality. We make no claim about the naive m-matrix Golden–Thompson inequality. |
+| 13 | Split/interleaved products and negative z are covered by the same argument (Gemini) | **Added** as Remarks 5 and 6 of §10.4, credited, not formalized. We checked both: Horn for L factors gives the same c, and (X*X)^{−w} = (YY*)^w with Y = X^{−1}. |
+| 14 | The Lean build is on v4.36, not the pinned v4.33.1 CI revision (Astra, Gemini) | **As intended**: quantum Theorem M lives in `quantum-lean/` (v4.36, like Theorem 2), not in the root project. Nothing here is submitted to Left to Solve. |
+| 15 | Horn for m factors must not assume Hermitian partial products in Lean (Gemini) | **Confirmed**: `horn_log_multi` applies `horn_subset` (any two square matrices) to the partial product `Y` and the next factor; it assumes only that the factors are invertible, which holds because each ρⱼ^{aⱼ/2z} is positive definite. |
+| 16 | (W_m) for the Karcher mean also follows directly by the Λᵏ method (Gemini) | **Noted.** This is how Hiai (2024) and Hiai–Petz (2012) prove it (Yamazaki's inequality plus antisymmetric tensor powers); we cite it and do not re-prove it. |
+
+# Pre-publication review: responses (v1.3.0: Theorem R2 in Lean, quantum Theorem M, Karcher corollary)
+
+Two automated referee reviews of the v1.3 changes were run separately on 27 November 2026, each tool-free from an
+empty folder, neither referee seeing the other's report: Astra 6.2 (`codex exec … -s read-only`) and Gemini 4 Neon
+(`agy --mode plan`), with the brief `reviews/v1.3/brief.md` (`tools/triad_review.py --only astra,gemini`, slug
+`friedan-v13-prepub-r1`). Embedded: the list of new and modified files; the v1.3 diffs of the documentation,
+metadata, lakefiles and REVIEW-RESPONSES.md; the Lean statements (`scripts/CheckR2.lean`, the R2 statement,
+`quantum-lean/FriedanQM/Check.lean` in full, the main `FriedanQM` statements and definitions); the diff of the v4.36
+port of `FriedanMulti`; the vendored KyFan header and confirmation that `FriedanQ/` and both manifests are
+unchanged; the build and axiom log; our internal literature report for §10; and verbatim excerpts of Hiai–Lim
+2018, Hiai 2024, Jeong–Kim 2023 and Bhatia–Grover 2012 at the cited places. Reports: `reviews/v1.3/{astra,gemini}.md`.
+
+**Verdicts:** Astra: READY AFTER FIXES. Gemini: READY AFTER FIXES. Both judged `check_theoremR2` and the four
+`FriedanQMCheck` theorems faithful and free of junk values, the port unchanged in its statements, the use of
+Hiai–Lim 2018 (Theorem 4.1, Proposition 3.2, Remark 4.2) and of Hiai 2024 (Theorem 5.1) correct, the §10.3
+citations correct, the licensing correct (no new vendored code or dependency), and the R2 Lean route correct
+(both re-expanded P(r) = 2r^{c+3/2} S(−log r)).
+
+| # | Finding (who) | Severity | Response |
+| --- | --- | --- | --- |
+| 1 | `CITATION.cff`: the bump changed `cff-version` (the format version) to 1.3.0 (both) | blocker | **Fixed**: `cff-version: 1.2.0`, `version: 1.3.0`. |
+| 2 | §10 opening (and README) say Theorem QM is machine-checked; Lean has only the vector log form for positive output spectra; singular M with tr M > 0 is a paper extension (both) | should-fix | **Fixed** in QUANTUM.md §10 (opening and §10.5 table), README (both lists), CHANGELOG and the abstracts. |
+| 3 | Abstracts and CHANGELOG: state K = tr M > 0 as a hypothesis of Theorem QM (M = 0 satisfies (W_m)) (Astra) | should-fix | **Fixed** (identical abstracts in CITATION.cff and .zenodo.json; CHANGELOG). |
+| 4 | "No inequality … of any form and for any mean" is too broad (concavity for the arithmetic mixture is textbook); say that the novelty is the entropy bound for m ≥ 3 (both) | should-fix | **Fixed** in QUANTUM.md §10.7, README and the abstracts: for m ≥ 3 we found no earlier upper bound K² S(M/K) ≤ Σⱼ aⱼ S(ρⱼ), or any upper bound by Σⱼ aⱼ S(ρⱼ) for a normalized non-arithmetic mean; the log-majorizations used are published. |
+| 5 | Remark 1 suggests every §10.3 mean attains g(log c) on aligned commuting inputs (Astra) | should-fix | **Fixed**: g(log c) is a common upper bound; the LE, product and Karcher means attain it on aligned commuting inputs, the negative-order quasi-arithmetic means can stay below it. |
+| 6 | The Lean route proves E ≥ 0 (`Gs_nonneg`), not E > 0; "every step of Theorem R2" overstates, since Theorem R2 includes the failure above 2 log 2 (Astra) | should-fix | **Fixed**: MULTI.md (Lean map and text), README and CHANGELOG say the Lean proof uses E ≥ 0, which suffices, and that strictness is only in the paper proof; the machine-checking bullet now says "the positive-range assertion of Theorem R2". |
+| 7 | The release text says the v1.3 reviews are filed and answered, but `reviews/v1.3/` held only the build log (Astra, Gemini) | should-fix | **Done**: both reports are in `reviews/v1.3/` and answered here, in the v1.3 commit. |
+| 8 | §10.3 item 3: the equality condition "unless all p⁽ʲ⁾ coincide" is false for commuting, non-aligned states, e.g. diag(3/4, 1/4) and diag(1/4, 3/4) (both) | should-fix (Gemini) / nit (Astra) | **Fixed**: the bound is written in the common eigenbasis, with equality only if all ρⱼ with aⱼ > 0 coincide. |
+| 9 | `quantum-lean/README.md`: m states but factors indexed 0…m; `S(H_a)` notation in the statement-check list (both) | nit | **Fixed**: ρ₁ … ρ_m in prose, with a note that Lean indexes by `Fin (m + 1)`; the Hamiltonian check is written with Gibbs states S(ρ_H). |
+| 10 | `quantum-lean/README.md` file-table paths; the licence sentence says `FriedanMulti/` uses Ky Fan and physlib (it uses only Mathlib and `FriedanQ.Classical`); the build timing covers only `FriedanQ` (Gemini) | nit | **Fixed** (all three). |
+| 11 | README: numerics row, Palomar qualifier (the v4.36 port of Theorem M exists in `quantum-lean/`, R2 is not ported), Astra's ordering correction in the credits (Astra) | nit | **Fixed** (all three). |
+| 12 | Disclose that Jeong–Kim 2023 and Bhatia–Grover 2012 were also read in arXiv versions (Gemini) | nit | **Fixed** (QUANTUM.md §10.7, README). |
+| 13 | MULTI.md Lean map: 0^g = 0 inside H_g (g > 0) and 0⁰ = 1 only in zᵢ; `theoremR2` vs `FriedanR2.theoremR2` (Gemini) | nit | **Fixed** (conventions). On the name: the theorem is declared in namespace `FriedanR2` in `R2Main.lean` and proves the proposition `FriedanMulti.TheoremR2`; there is no `FriedanMulti.theoremR2` and nothing is re-exported. The table now gives `FriedanR2.theoremR2 : FriedanMulti.TheoremR2`. |
+| 14 | Explain why the Check conclusions need not assert K > 0 (Gemini; Astra confirmed there is no 0⁻¹ loophole) | nit | **Added** to `quantum-lean/README.md` (statement check). |
+| 15 | The numerics script and outputs were not in the packet, so §10.6 was checked for internal consistency only (both) | — | **Noted.** The packaging agent re-ran `quantum_m.py` (seeds 1–3, 150 trials, 50 digits; seed 1 at 100 digits) and both outputs matched the archived files byte for byte (`cmp`). The flagged lines have W slack below −10⁻⁴⁰ and a positive deficit; that they occur at k = n follows from the determinant identity, which makes (W_m) an equality there, and the 100-digit run has no flagged line. |
+
+## Independent verification by the packaging agent (27 November 2026)
+
+- **Builds.** Both projects build with no errors and no `sorry`, reusing compiled packages through symlinked
+  `.lake/packages` (Mathlib `0df444a` for the root project; Mathlib `fc4f59e577` and physlib `edc607c` for
+  `quantum-lean/`; all clean checkouts at the manifest revisions). `#print axioms` gives only propext,
+  Classical.choice and Quot.sound for all 7 root-project names and all 16 quantum names, including the 4 new Check
+  theorems and the ported `FriedanMulti.theoremM`; a scratch file importing both `FriedanQ` and `FriedanQM` shows
+  there are no name clashes. Log: `reviews/v1.3/build-and-axioms.txt`. A source scan finds no `sorry`, `admit`,
+  `native_decide`, `axiom`, `unsafe`, `implemented_by` or `extern` in our Lean files.
+- **Fresh clone.** See the end of `reviews/v1.3/build-and-axioms.txt`: the committed tree was cloned into scratch,
+  the compiled packages were copied in (APFS clones, `cp -cR`; nothing downloaded), and both projects were built
+  and checked there.
+- **Sources.** `FriedanMulti/R2*.lean` are the development files with comment-only changes (lemma numbers aligned
+  with MULTI.md, internal file references removed); `scripts/CheckR2.lean` differs only in its comment.
+  `quantum-lean/FriedanQM/` is the development project's code with comment-only changes, plus `prodF_eq_prod` and
+  `product_check` (the general m-state product check, new in this release) and two extra `#print axioms` lines in
+  `Check.lean`. `quantum-lean/FriedanMulti/` differs from the root files only as listed in `quantum-lean/README.md`.
+  `FriedanQ/` is unchanged since v1.2.
+- **Citations.** The quoted statements of Hiai–Lim 2018 (Theorem 4.1, Proposition 3.2, Remark 4.2), Hiai 2024
+  (§5, eq. (5.1), Theorem 5.1), Jeong–Kim 2023 (Proposition 3.3, Remark 3.4) and Bhatia–Grover 2012 (Theorem 1,
+  §3 Remarks 1–2) were checked by the packaging agent against the filed arXiv full texts. The DOIs of these four
+  and of Lim–Pálfia 2012 and Sutter–Berta–Tomamichel 2017 were checked on Crossref (no update or retraction notice).

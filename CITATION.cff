@@ -6,7 +6,7 @@ authors:
     given-names: Ming-Chih
     affiliation: Stanford University
 type: software
-version: 1.2.0
+version: 1.3.0
 date-released: 2026-11-27
 license: Apache-2.0
 repository-code: "https://github.com/koolkao/friedan-entropy-inequality"
@@ -17,12 +17,15 @@ keywords:
   - entropy inequality
   - matrix geometric mean
   - log-majorization
+  - Karcher mean
   - Schur-convexity
   - geometric mixture
   - Hellinger transform
   - Hessian index
   - maximum principle
   - Hölder inequality
+  - multivariate matrix means
+  - Gibbs state
   - Lean 4
   - Mathlib
   - formal verification
@@ -46,15 +49,24 @@ abstract: >-
   combines the weak log-majorization of the spectrum of each mean (Ky Fan, Horn, Ando-Hiai) with a lemma, new as far
   as we found, that (sum e^x_i)^2 H(softmax x) is increasing and Schur-convex, and then applies Theorem 1 to the
   commuting pair with aligned eigenbases. We found no earlier proof, counterexample or partial result for the
-  quantum case in the sources searched. Renyi analogue (paper proofs, not machine-checked): it fails for every order
-  above 1 in high dimension, by an elementary construction; on two points it holds for every number of distributions
-  when 0 < gamma <= 2 log 2, and fails above 2 log 2 already for two distributions (Theorem R2). For 0 < gamma < 1
-  and n >= 3 it is open. For 0 < gamma < 1, an additive lower bound of a different form follows from the Hoelder
-  identity of Balsubramani (arXiv:2606.25042). Further side remarks (Tsallis counterexamples) are recorded as
-  remarks, not theorems. The work was developed with AI assistance (Claude; ideas from Gemini 4 Neon, Astra 6.2 and
-  Fable 5.2 are credited in the README) and checked by automated AI referees, which is not human peer review; the
-  author is responsible for the content. The Lean proofs use only the axioms propext, Classical.choice and
-  Quot.sound. See the README, MULTI.md and QUANTUM.md for the literature search and its limitations.
+  quantum case in the sources searched. Quantum Theorem M (m density matrices): for faithful density matrices rho_1,
+  ..., rho_m with decreasingly sorted spectra p^(j) and weights a_j >= 0 summing to 1, sum_j a_j S(rho_j) >= K^2
+  S(M/K) for every positive semidefinite M with K = tr M > 0 whose eigenvalues are weakly log-majorized by c_i =
+  prod_j (p^(j)_i)^(a_j) (machine-checked in vector form for positive spectra). The inequality is machine-checked
+  (same Lean v4.36 project) for the log-Euclidean mean exp(sum_j a_j log rho_j), which gives Friedan's inequality
+  for m Hamiltonians, and for the multivariate product means (X*X)^z with X = rho_1^(a_1/2z) ... rho_m^(a_m/2z) and
+  any z > 0. As a paper corollary of a published log-majorization (Hiai and Lim, Linear Algebra Appl. 553 (2018),
+  Theorem 4.1) it also holds for the weighted Karcher mean. For m >= 3 these entropy bounds are new as far as we
+  searched; the log-majorizations they use are published. Renyi analogue: it fails for every order above 1 in high
+  dimension, by an elementary construction (paper proof); on two points it holds for every number of distributions
+  when 0 < gamma <= 2 log 2 (Theorem R2; this positive part is machine-checked for 0 < gamma < 1 and 1 < gamma <= 2
+  log 2), and fails above 2 log 2 already for two distributions (paper proof). For 0 < gamma < 1 and n >= 3 it is
+  open. For 0 < gamma < 1, an additive lower bound of a different form follows from the Hoelder identity of
+  Balsubramani (arXiv:2606.25042). Further side remarks (Tsallis counterexamples) are recorded as remarks, not
+  theorems. The work was developed with AI assistance (Claude; ideas from Gemini 4 Neon, Astra 6.2 and Fable 5.2 are
+  credited in the README) and checked by automated AI referees, which is not human peer review; the author is
+  responsible for the content. The Lean proofs use only the axioms propext, Classical.choice and Quot.sound. See the
+  README, MULTI.md and QUANTUM.md for the literature search and its limitations.
 references:
   - type: generic
     title: "An Entropy Inequality (generalized) (MathOverflow question 138395)"
@@ -146,6 +158,71 @@ references:
         value: "arXiv:2606.25042"
     url: "https://arxiv.org/abs/2606.25042"
     year: 2026
+  - type: article
+    title: "Log-majorizations for the (symplectic) eigenvalues of the Cartan barycenter"
+    authors:
+      - family-names: Hiai
+        given-names: Fumio
+      - family-names: Lim
+        given-names: Yongdo
+    journal: "Linear Algebra and its Applications"
+    volume: 553
+    start: 129
+    end: 144
+    year: 2018
+    doi: "10.1016/j.laa.2018.04.029"
+  - type: article
+    title: "Log-majorization and matrix norm inequalities with application to quantum information"
+    authors:
+      - family-names: Hiai
+        given-names: Fumio
+    journal: "Acta Scientiarum Mathematicarum (Szeged)"
+    volume: 90
+    start: 527
+    end: 549
+    year: 2024
+    doi: "10.1007/s44146-024-00142-w"
+  - type: article
+    title: "Weak log-majorization and inequalities of power means"
+    authors:
+      - family-names: Jeong
+        given-names: Miran
+      - family-names: Kim
+        given-names: Sejong
+    journal: "The Electronic Journal of Linear Algebra"
+    volume: 39
+    start: 607
+    end: 620
+    year: 2023
+    doi: "10.13001/ela.2023.8133"
+  - type: article
+    title: "Norm inequalities related to the matrix geometric mean"
+    authors:
+      - family-names: Bhatia
+        given-names: Rajendra
+      - family-names: Grover
+        given-names: Priyanka
+    journal: "Linear Algebra and its Applications"
+    volume: 437
+    issue: 2
+    start: 726
+    end: 733
+    year: 2012
+    doi: "10.1016/j.laa.2012.03.001"
+  - type: article
+    title: "Matrix power means and the Karcher mean"
+    authors:
+      - family-names: Lim
+        given-names: Yongdo
+      - family-names: Pálfia
+        given-names: Miklós
+    journal: "Journal of Functional Analysis"
+    volume: 262
+    issue: 4
+    start: 1498
+    end: 1514
+    year: 2012
+    doi: "10.1016/j.jfa.2011.11.012"
   - type: software
     title: "physlib"
     authors:

@@ -1,5 +1,5 @@
 name = "friedanq"
-defaultTargets = ["FriedanQ"]
+defaultTargets = ["FriedanQ", "FriedanQM"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -19,3 +19,11 @@ rev = "edc607c2e6cbcc2f9c40c750e5c10a8490d32470"
 
 [[lean_lib]]
 name = "FriedanQ"
+
+# Theorem M (m distributions), ported from ../FriedanMulti to Lean v4.36 (used by FriedanQM).
+[[lean_lib]]
+name = "FriedanMulti"
+
+# Quantum Theorem M (m density matrices).
+[[lean_lib]]
+name = "FriedanQM"

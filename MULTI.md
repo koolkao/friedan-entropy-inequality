@@ -1,19 +1,22 @@
 # Friedan's inequality for m distributions (Theorem M), and the Rényi analogue
 
-Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.2.0.
+Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.2.0; Theorem R2 machine-checked in v1.3.0.
 
 > **Status.**
 > - **Theorem M is machine-checked in Lean 4** (`FriedanMulti.theoremM` in `FriedanMulti/`, built in the main Lake
 >   project on Lean v4.33.1 and Mathlib `0df444a`). `scripts/CheckMulti.lean` restates it independently. The paper
 >   proof below (§§1–3) is the route that was formalized.
-> - **The Rényi results (§5) are paper proofs and are not machine-checked.** They are: the failure for every order
->   γ > 1 in high dimension (Proposition R1) and the two-point theorem for 0 < γ ≤ 2 log 2 (Theorem R2). The
->   remarks in §4 and the numerical observations in §5.4 are not machine-checked either.
+> - **Theorem R2 (the two-point Rényi theorem, 0 < γ < 1 and 1 < γ ≤ 2 log 2, all m) is machine-checked in Lean 4
+>   since v1.3.0** (`FriedanR2.theoremR2` in `FriedanMulti/R2*.lean`, same project; `scripts/CheckR2.lean`
+>   restates it independently). The Lean proof of the key inequality E > 0 takes a different route from §5.2
+>   (see "Map to the Lean proof (Theorem R2)" there).
+> - **Not machine-checked:** Proposition R1 (failure for every γ > 1 in high dimension), the failure of the
+>   two-point inequality above 2 log 2, the remarks in §4 and the numerical observations in §5.4.
 >
 > These results were developed with AI assistance (Claude). Gemini 4 Neon, Fable 5.2 and Astra 6.2 contributed the
 > ideas credited in §7. Three automated AI referees (Fable 5.2, Astra 6.2, Gemini 4 Neon) checked a draft of this
 > note separately; their reports are in `reviews/multi-r1/`. Astra 6.2 and Gemini 4 Neon then reviewed the v1.2
-> release (`reviews/v1.2/`, answered in `REVIEW-RESPONSES.md`). These are not human peer review. The author is
+> release (`reviews/v1.2/`) and the v1.3 release (`reviews/v1.3/`) separately, answered in `REVIEW-RESPONSES.md`. These are not human peer review. The author is
 > responsible for the content.
 
 ## Statement
@@ -162,14 +165,15 @@ slice of dimension ≥ 2 is subaffine in this sense. The new ingredient is Lemma
    sharp. With X = (t, 1 − t), Y = (1 − t, t) and a = ½, K = 2√(t(1 − t)) and Z is uniform. The left side is
    h(t) ~ t log(1/t), while K^s log 2 ~ 2^s t^{s/2} log 2 is larger than h(t) for small t when s < 2. So no K^s
    with s < 2 works for any m ≥ 2.
-5. **Quantum m-state version, log-Euclidean mean** (paper argument only; not refereed separately and not
-   machine-checked). For faithful density matrices ρ₁, …, ρ_m, Ky Fan's inequality gives that the eigenvalues of
+5. **Quantum m-state version, log-Euclidean mean** (v1.2 sketch; since v1.3.0 written out, refereed and
+   machine-checked as quantum Theorem M in [QUANTUM.md](QUANTUM.md) §10, together with the product means). For
+   faithful density matrices ρ₁, …, ρ_m, Ky Fan's inequality gives that the eigenvalues of
    Σⱼ aⱼ log ρⱼ are majorized by Σⱼ aⱼ log pⱼ↓, where pⱼ↓ is the decreasing spectrum of ρⱼ. So the spectrum of
    exp(Σⱼ aⱼ log ρⱼ) is log-majorized by ∏ⱼ (pⱼ↓)^{aⱼ}. Steps 2–4 of [QUANTUM.md](QUANTUM.md) (g is increasing and
    Schur-convex) reduce the inequality to the aligned commuting case, which is Theorem M. A numerical check is
    `numerics/multi/quantum_m3.py` (d = 2–4, m = 3–5; no violation, minimum D/(1 − K) = 0.1375).
 
-## 5. The Rényi analogue (paper proofs, not machine-checked)
+## 5. The Rényi analogue (Theorem R2 Lean-checked; Proposition R1 a paper proof)
 
 Let H_γ(P) = log(Σᵢ Pᵢ^γ)/(1 − γ) be the Rényi entropy of order γ > 0, γ ≠ 1. The question is whether
 
@@ -202,9 +206,9 @@ fixed n drops below 2 log 2 between n = 102 and n = 1002 (`renyi_nthr.py`, numer
 
 ### 5.2 Two points: the exact range 0 < γ ≤ 2 log 2
 
-**Theorem R2.** Let n = 2, γ ∈ (0, 1) ∪ (1, 2 log 2], m ≥ 1, X⁽¹⁾, …, X⁽ᵐ⁾ probability vectors on two points and
+**Theorem R2 (the positive part Lean-checked in v1.3.0: `FriedanR2.theoremR2`).** Let n = 2, γ ∈ (0, 1) ∪ (1, 2 log 2], m ≥ 1, X⁽¹⁾, …, X⁽ᵐ⁾ probability vectors on two points and
 weights aⱼ ≥ 0 with Σ aⱼ = 1. If K > 0, then Σⱼ aⱼ H_γ(X⁽ʲ⁾) ≥ K² H_γ(Z). For every γ > 2 log 2 the inequality
-fails already for m = 2.
+fails already for m = 2 (paper proof, not formalized).
 
 With γ = 1 covered by Theorem M, the two-point inequality holds exactly for 0 < γ ≤ 2 log 2 ≈ 1.3863.
 
@@ -337,6 +341,34 @@ arithmetic (`numerics/multi/renyi_E_rigorous.py`, mpmath `iv` at 30 digits, outp
 of the second-order coefficient of Ω_γ at γ = 2 log 2. For γ > 2 log 2 the analogue of Lemma R4 fails near A = 0
 (Δ_γ(A, 0) ~ (2 log 2 − γ)A/4), consistent with the threshold.
 
+### Map to the Lean proof (Theorem R2)
+
+The Lean statement (`FriedanMulti.TheoremR2` in `FriedanMulti/R2Main.lean`) takes probability vectors X⁽ʲ⁾ on
+`Fin 2`, weights aⱼ ≥ 0 with Σⱼ aⱼ = 1, a real order g with 0 < g, g ≠ 1 and g ≤ 2 log 2, and K > 0, and states
+K² H_g(Z) ≤ Σⱼ aⱼ H_g(X⁽ʲ⁾) with H_g(P) = log(Σᵢ Pᵢ^g)/(1 − g) (`FriedanMulti.renyi`, natural logarithm; real
+powers, so 0^g = 0 inside H_g since g > 0, and 0⁰ = 1 in zᵢ = ∏ⱼ (X⁽ʲ⁾ᵢ)^{aⱼ} when aⱼ = 0). `scripts/CheckR2.lean` restates it with the two-point sums written out (`check_theoremR2`).
+
+| Section | Lean declaration (`FriedanMulti/`) |
+| --- | --- |
+| §5.2 logits, h_γ, Δ_γ, Ω_γ; (i) | `hg`, `hg1`, `hg2`, `Dg`, `Omg`, `hg1_nonpos`, `hg_anti` (`R2Basic.lean`) |
+| Lemma R3 (ρ nonincreasing; reduction to B = 0) | `rho_anti`, `Dg_nonneg_of` (`R2Basic.lean`) |
+| Step 1 (Ω_γ monotone, absolute values) | `Omg_mono`, `Omg_abs` (`R2Basic.lean`) |
+| Step 2 (descent, all m) | `merge_step`, `descent` (`R2Descent.lean`, stated for an abstract h satisfying (i) and (ii)) |
+| f convex; k ≥ 0 | `ff2_nonneg`, `ff1_mono`, `kk_nonneg` (`R2Analytic.lean`) |
+| Lemma R4, case γ < 1 and case 1 < γ ≤ c | `Dg_eq_W`, `Dg0_lt1`, `Dg0_gt1`, `Dg_nonneg` (`R2Delta.lean`) |
+| E ≥ 0, which suffices (in the variable s = −log r; strict positivity is only in the paper proof) | `Gs_nonneg` (`R2G.lean`), from `S_N` (`R2E.lean`) |
+| logit translation, zero weights, zero entries by perturbation | `FriedanR2.theoremR2 : FriedanMulti.TheoremR2` (`R2Main.lean`) |
+
+*Where the Lean route differs.* The Lean proof needs only E ≥ 0, and it does not use the generalized Descartes rule. It writes
+F = E/(1 − r) in s = −log r as `Gs`, with Gs′ = −K(s)·S(s), K(s) > 0 and
+
+  S(s) = (c − 1) sinh(3s/2) + (c + 3) sinh(s/2) − 3 sinh((c − ½)s) − sinh((3/2 − c)s),
+
+and the sum of powers P of the paper proof is P(r) = 2r^{c+3/2} S(−log r). S(0) = S′(0) = S″(0) = 0 and S⁗ ≥ 0 on [0, ∞), term by
+term with the bounds 1.3862 < c < 1.3863, so S changes sign at most once, from − to + (`S_N`, by the mean value
+theorem). With Gs → 0 as s → 0⁺ (this is where c = 2 log 2 enters) and as s → ∞, Gs ≥ 0 on (0, ∞). This route was
+suggested by Fable 5.2. Zero entries are handled by the perturbation X ↦ (1 − e)X + e/2 and continuity as e → 0⁺.
+
 ### 5.3 Relation to a known additive bound
 
 Balsubramani (arXiv:2606.25042, §2.3) studies the "Rényi pooling gap" Σⱼ aⱼH_q(X⁽ʲ⁾) − H_q(Z) of the normalized
@@ -412,7 +444,7 @@ search only. The Index Lemma could exist as an unnamed computation. Pointers to 
 
 - **Ours** (developed with AI assistance, Claude): the Index Lemma (Lemma 2, found through a numerical search for
   the Hessian index of g, `numerics/multi/index.py`, `index2.py`), Theorem M and its proof, its Lean formalization,
-  and the assembly of Theorem R2.
+  the assembly of Theorem R2, and (v1.3.0) its Lean formalization.
 - **Gemini 4 Neon** (brainstorming for this release): the elementary construction of Proposition R1, and the
   observation that Part III of the Shannon proof carries over to Rényi entropy on two points as soon as (ii) holds,
   which became the structure of Theorem R2.
@@ -420,7 +452,8 @@ search only. The Index Lemma could exist as an unnamed computation. Pointers to 
   interval-arithmetic step, and the shortened small-r bound in the cross-check. As referee of v1.1 it also gave the
   case 2q = ½ of the Proposition R1 family (QUANTUM.md §6).
 - **Fable 5.2:** the prediction that (R_γ) fails for every γ > 1 at large n (the dust family), the short n = 2
-  proof of Remark 3, and two referee passes on earlier drafts.
+  proof of Remark 3, two referee passes on earlier drafts, and (v1.3.0) the sinh-sum route to E > 0 used in the
+  Lean proof of Theorem R2.
 - **Referees of the draft** (`reviews/multi-r1/`): Fable 5.2, Astra 6.2 and Gemini 4 Neon judged Theorem M, the
   Index Lemma and Proposition R1 correct. Two of them found a fixable gap in Theorem R2 (the interval-arithmetic
   step and the dropping of zero weights). Both were addressed: the zero-weight step is written out, and the interval
@@ -443,6 +476,7 @@ these checks is part of a proof. The files not listed are dead ends kept for the
 | `multi_glob.py` | float, 60-digit recheck | Global search for Theorem M | no violation (`out/multi_glob.out`) |
 | `envelope.py` | LP | Remark 2 | 3- and 4-point envelope supports |
 | `quantum_m3.py` | float | Remark 5 (log-Euclidean, m = 3–5) | min D/(1 − K) = 0.1375 |
+| `quantum_m.py <seed> <trials> <digits>` | 50 and 100 digits | Quantum Theorem M (QUANTUM.md §10.6): LE and product means, m = 3–5, n = 2–5 | no violation of the inequality; min deficit 1.7·10⁻⁷ (`out/quantum_m.out`, `out/quantum_m_dps100.out`) |
 | `quasiconvex_check.py` | float | g is not quasiconvex (§6) | Hess g not PSD on ∇g^⊥ at ~25% of points |
 | `renyi_n2.py` | 40 digits | (ii) on grids, ρ decreasing (Lemma R3), the Proposition R1 examples | as quoted (`out/renyi_n2.txt`) |
 | `renyi_n2_lemmas.py` | 50 digits | Lemma R4: the identity (I1), convexity of f, k ≥ 0, the sign of W_r | (I1) error 8.8·10⁻³⁹ (`out/renyi_n2_lemmas.txt`) |
