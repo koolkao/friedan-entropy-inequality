@@ -9,6 +9,7 @@ type: software
 version: 1.0.0
 date-released: 2026-11-27
 license: Apache-2.0
+repository-code: "https://github.com/koolkao/friedan-entropy-inequality"
 keywords:
   - Shannon entropy
   - entropy inequality
