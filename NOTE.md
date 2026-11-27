@@ -36,7 +36,8 @@ This is the inequality asked about by Daniel Friedan on MathOverflow
   0 < α < 1 and X, Y have disjoint supports. There Z is undefined, the product K² H(Z) has the natural value 0,
   and the inequality is trivial.
 - Friedan also restates the inequality for commuting Hamiltonians (it is the same inequality with full
-  supports), and asks whether it extends to non-commuting ones. That quantum question is not addressed here.
+  supports), and asks whether it extends to non-commuting ones. This note does not treat that quantum question.
+  [QUANTUM.md](QUANTUM.md) answers it on paper (Theorem 2, not machine-checked), using the Theorem and Lemma C below.
 
 Write η(t) = −t log t (η(0) = 0), which is concave on [0, ∞). Recall η(xy) = x η(y) + y η(x).
 

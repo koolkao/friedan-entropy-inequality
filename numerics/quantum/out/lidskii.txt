@@ -1,0 +1,7 @@
+LE None min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.0005427438250322769 trace err 3.552713678800501e-14
+petz None min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.0004233897616303661 trace err 5.906386491005833e-14
+sw None min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.00021233979572743422 trace err 4.085620730620576e-14
+az 2.0 min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.00045137244308457447 trace err 3.419486915845482e-14
+az 0.6 min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.0003367163772621806 trace err 1.1901590823981678e-13
+az 0.3 min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.0004446284702134401 trace err 4.380212859089738e-11
+KA None min majorization slack (>=0 means x in a l + (1-a) Perm-hull(m)) 0.0003881597918171664 trace err 2.0872192862952943e-13

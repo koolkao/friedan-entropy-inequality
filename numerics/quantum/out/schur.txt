@@ -1,0 +1,3 @@
+analytic Schur condition min (normalized): 2.1982554518149528e-16
+mpmath directional-derivative Schur condition min (normalized): 1.92336e-6
+pair bracket min: 0.0

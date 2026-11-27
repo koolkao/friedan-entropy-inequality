@@ -1,0 +1,1 @@
+petz 3 None max relative excess of RHS over best commuting: (0.0, (array([0.02507, 0.6697 , 0.30523]), array([0.56643, 0.00066, 0.43291]), 0.6554, 'margin', 0.06522908044825701))

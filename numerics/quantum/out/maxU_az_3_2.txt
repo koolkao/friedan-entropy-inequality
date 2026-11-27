@@ -1,0 +1,1 @@
+az 3 2.0 max relative excess of RHS over best commuting: (np.float64(5.617374997532942e-17), (array([0.01917, 0.96996, 0.01087]), array([1.3600e-03, 9.9861e-01, 3.0000e-05]), 0.3551, 'margin', 0.5911909151965297))

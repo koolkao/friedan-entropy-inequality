@@ -1,31 +1,44 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Friedan's generalized entropy inequality: proof for all weights, with a Lean 4 formalization"
+title: "Friedan's generalized entropy inequality: classical (Lean-checked) and quantum proofs"
 authors:
   - family-names: Kao
     given-names: Ming-Chih
     affiliation: Stanford University
 type: software
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-11-27
 license: Apache-2.0
 repository-code: "https://github.com/koolkao/friedan-entropy-inequality"
 keywords:
   - Shannon entropy
+  - von Neumann entropy
   - entropy inequality
+  - matrix geometric mean
+  - log-majorization
+  - Schur-convexity
   - geometric mixture
   - Hölder inequality
   - Lean 4
   - formal verification
 abstract: >-
-  Proof, with a machine-checked Lean 4 (Mathlib) formalization, that for probability vectors X, Y on n points and
-  0 <= a <= 1, with z_i = X_i^a Y_i^(1-a), K = sum z_i > 0 and Z = z/K, one has a H(X) + (1-a) H(Y) >= K^2 H(Z).
-  This proves the classical (commuting) inequality of MathOverflow question 138395 (D. Friedan, 2013); Friedan's
-  follow-up question for non-commuting Hamiltonians is not addressed. Besides the trivial endpoints a in {0, 1}, the
-  case a = 1/2 (MathOverflow 138275) was proved by fedja in 2013; we found no earlier proof for any other interior
-  weight in the sources searched. The proof reduces general n to two atoms by concavity along a multiplicative
-  descent family (a sum-of-squares identity and a three-point varentropy bound handle three atoms) and settles two
-  atoms by one-variable calculus in logit coordinates. The Lean statement is the Left to Solve statement mo-138395.
+  Two results on the entropy inequality of MathOverflow question 138395 (D. Friedan, 2013). Theorem 1 (classical),
+  with a machine-checked Lean 4 (Mathlib) proof: for probability vectors X, Y on n points and 0 <= a <= 1, with z_i =
+  X_i^a Y_i^(1-a), K = sum z_i > 0 and Z = z/K, one has a H(X) + (1-a) H(Y) >= K^2 H(Z). Besides the trivial endpoints
+  a in {0, 1}, the case a = 1/2 (MathOverflow 138275) was proved by fedja in 2013; we found no earlier proof for any
+  other interior weight in the sources searched. The proof reduces general n to two atoms by concavity along a
+  multiplicative descent family and settles two atoms by one-variable calculus in logit coordinates; the Lean
+  statement is the Left to Solve statement mo-138395. Theorem 2 (quantum, non-commuting; a paper proof, NOT
+  machine-checked; a Lean formalization is in progress separately): for faithful density matrices rho, sigma and 0 <=
+  a <= 1, a S(rho) + (1-a) S(sigma) >= K^2 S(M/K), K = tr M, for five weighted geometric means M: log-Euclidean exp(a
+  log rho + (1-a) log sigma), which is Friedan's own quantum question, answered affirmatively; Petz; sandwiched (0 < a
+  <= 1); alpha-z; and Kubo-Ando. The proof combines the weak log-majorization of the spectrum of each mean (Ky Fan,
+  Horn, Ando-Hiai) with a lemma, new as far as we found, that (sum e^x_i)^2 H(softmax x) is increasing and
+  Schur-convex, and then applies Theorem 1 to the commuting pair with aligned eigenbases. We found no earlier proof,
+  counterexample or partial result for the quantum case in the sources searched. Side remarks, not theorems, record
+  that the Renyi analogue is false for every order above 1 (in high dimension) and the Tsallis analogue is false at
+  order 10 and for orders in (2, 3). The work was developed with AI assistance (Claude) and checked by automated AI
+  referees, which is not human peer review; the author is responsible for the content.
 references:
   - type: generic
     title: "An Entropy Inequality (generalized) (MathOverflow question 138395)"
@@ -41,3 +54,55 @@ references:
         given-names: Eric
     url: "https://mathoverflow.net/q/138275"
     year: 2013
+  - type: article
+    title: "Log majorization and complementary Golden-Thompson type inequalities"
+    authors:
+      - family-names: Ando
+        given-names: T.
+      - family-names: Hiai
+        given-names: F.
+    journal: "Linear Algebra and its Applications"
+    volume: "197-198"
+    start: 113
+    end: 131
+    year: 1994
+    doi: "10.1016/0024-3795(94)90484-7"
+  - type: article
+    title: "alpha-z-Renyi relative entropies"
+    authors:
+      - family-names: Audenaert
+        given-names: K. M. R.
+      - family-names: Datta
+        given-names: N.
+    journal: "Journal of Mathematical Physics"
+    volume: 56
+    start: "022202"
+    year: 2015
+    doi: "10.1063/1.4906367"
+  - type: article
+    title: "The Golden-Thompson trace inequality is complemented"
+    authors:
+      - family-names: Hiai
+        given-names: F.
+      - family-names: Petz
+        given-names: D.
+    journal: "Linear Algebra and its Applications"
+    volume: 181
+    start: 153
+    end: 185
+    year: 1993
+    doi: "10.1016/0024-3795(93)90029-N"
+  - type: book
+    title: "Inequalities: Theory of Majorization and Its Applications"
+    authors:
+      - family-names: Marshall
+        given-names: Albert W.
+      - family-names: Olkin
+        given-names: Ingram
+      - family-names: Arnold
+        given-names: Barry C.
+    edition: "2nd"
+    publisher:
+      name: Springer
+    year: 2011
+    doi: "10.1007/978-0-387-68276-1"

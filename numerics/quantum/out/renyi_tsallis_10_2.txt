@@ -1,0 +1,3 @@
+numerics/quantum/renyi.py:12: RuntimeWarning: overflow encountered in exp
+  X = sm(v[:n]); Y = sm(v[n:2*n]); a = 0.005 + 0.99/(1+np.exp(-v[-1]))
+tsallis g=10.0 n=2: min D/(1-K) float -0.00175173; mp50 D = -4.68255125087e-7, K = 0.99973269, a = 0.9950, X = [0.124915 0.875085], Y = [0.257893 0.742107]

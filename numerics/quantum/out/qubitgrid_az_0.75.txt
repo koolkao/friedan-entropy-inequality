@@ -1,0 +1,2 @@
+az 0.75 min D/lhs (-7.49445415557011e-12, (0.5, np.float64(0.999999), np.float64(0.999999), np.float64(0.0), -1.1103416092377721e-16, 1.4815510058361381e-05)) 
+   max relative quantum excess of RHS over commuting (np.float64(4.3546625264717795e-12), (0.02, np.float64(0.5), np.float64(0.999999), np.float64(0.5497787143782138)))

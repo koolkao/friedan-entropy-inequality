@@ -1,0 +1,4 @@
+n 2 local threshold gamma at uniform: 1.386294361  (2 log 2 = 1.386294361 )
+n 3 local threshold gamma at uniform: 2.197224577  (2 log 2 = 1.386294361 )
+n 4 local threshold gamma at uniform: 2.772588722  (2 log 2 = 1.386294361 )
+n 8 local threshold gamma at uniform: 4.158883083  (2 log 2 = 1.386294361 )

@@ -1,0 +1,1 @@
+LE 3 None max relative excess of RHS over best commuting: (np.float64(1.3263448560096758e-16), (array([0.78751, 0.20314, 0.00935]), array([0.61102, 0.20591, 0.18307]), 0.2625, 'margin', 0.1503554067744399))

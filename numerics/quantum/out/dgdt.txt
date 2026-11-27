@@ -1,0 +1,1 @@
+max relative error of closed form: 1.7743e-48

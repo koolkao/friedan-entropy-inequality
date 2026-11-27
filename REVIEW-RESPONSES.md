@@ -46,3 +46,45 @@ found no junk-value or vacuity issue, and judged `scripts/Check.lean` a genuine 
   `friedan_check`.
 - **Numerics.** `replay.py` (150 cases, 0 failures), `checkQ.py`, `part3.py`, `n2claims.py`, `red3.py`, `coord.py` and
   `coord2.py` were re-run.
+
+# Pre-publication review: responses (v1.1.0, Theorem 2)
+
+Two automated referee reviews of the v1.1 changes were run separately on 27 November 2026. Each was tool-free, run
+from an empty folder, and neither referee saw the other's report: Astra 6.2 (`codex exec … -s read-only`) and Gemini 4
+Neon (`agy --mode plan`). Both used `reviews/v1.1/brief.md` (`tools/triad_review.py --only astra,gemini`, slug
+`friedan-v11-prepub-r1`). The embedded files were QUANTUM.md, the diff of README/NOTE/CITATION.cff/.zenodo.json,
+CHANGELOG.md, `side_remarks.py`, `chain.py`, `qmp.py`, all script outputs, the MathOverflow question and the internal
+literature check. Reports: `reviews/v1.1/{astra,gemini}.md`.
+
+**Verdicts:** Astra: READY AFTER FIXES. Gemini: READY AFTER FIXES.
+- Both re-derived Steps 1–4, Proposition A and Corollary B and found Theorem 2 correct.
+- Both found the paper-proof labelling unmistakable and the "in progress" wording free of promises.
+- Both found the citations consistent with the full-text audit.
+- Astra marked one finding as a blocker. It was in a side remark (the Rényi threshold), not in Theorem 2.
+
+| # | Finding (who) | Severity | Response |
+| --- | --- | --- | --- |
+| 1 | §6: "the exact Rényi threshold in (1.2, 2 log 2] is open" is wrong. For every γ > 1 a high-dimensional family (a = ½, X = (½, 0, 1/2m, …), Y = (0, ½, 1/2m, …)) violates the Rényi analogue (Astra). The search at 1.2 gives no lower bound (both) | blocker (Astra) / should-fix (Gemini) | **Fixed.** §6 item 1 now says "false for every γ > 1", with Astra's construction, credited. Our check: the closed form and a direct evaluation of a faithful perturbation, at 50 digits (`side_remarks.py` (4); e.g. γ = 1.2, m = 2²⁵ gives D = −0.327). 2 log 2 is kept as the two-point threshold. Validity for two-point laws at γ = 1.2 is stated as open. README, CHANGELOG and the metadata were updated. |
+| 2 | §4 LE bullet lacks 0 < a < 1, so its range claim is false at the endpoints; Corollary B states the sandwiched range too late; the endpoint wording should be explicit; name the operator norm (both) | should-fix | **Fixed.** The bullet is now "LE, 0 < a < 1". Corollary B fixes a in the table's range in its first sentence and says "at a = 1 every mean equals ρ, at a = 0 each mean defined there equals σ". The operator norm is named, and 0 · log σ_ε = 0 is added to the endpoint bullet. |
+| 3 | §6 item 3 claims all of 2 < γ < 3 but shows only a grid; f(γ) = 2^γ − 2 − γ(γ − 1) has zeros at 1, 2, 3 and f‴ > 0 (both) | should-fix | **Fixed.** The interpolation-remainder proof was added and credited to both referees. The grid is now only a check. The T₂ and T₃ degeneracy formulas were added. |
+| 4 | "side_remarks.py reproduces every number in items 1–3" overstates; the archived 100-digit output looked abridged (Astra) | should-fix | **Fixed.** The sentence now lists exactly what `side_remarks.py` reproduces, and the other numbers name their scripts. The full output is in `out/side_remarks.txt`; the embedded copy had been abridged. |
+| 5 | `chain.py` checks only k < n, and its comment claims det equality; nonpositive eigenvalues are skipped silently; z = 0.4 is built at default precision (both) | should-fix / nit | **Fixed.** The script now reports the k < n slack, the maximal log-determinant residual (≤ 7.4·10⁻³³) and the number of cases with a nonpositive computed eigenvalue (0). z is converted at working precision. Re-run; the §8 row was updated. |
+| 6 | `qmp.mean('sw')` returns the isospectral ρ-outer ordering, not the displayed one; the eigenvalue floor can hide precision loss; the a = 0.017 anecdote is not archived (Astra) | should-fix | **Fixed.** `qmp.mean('sw')` now computes (σ^t ρ σ^t)^a, and `qlib` documents which ordering each function uses. `chain.py`, `local2.py` and `local3.py` were re-run, with unchanged results. The precision note now calls 250 digits the working precision, names the diagnostics, and says the a = 0.017 run is not archived; its numbers were removed. |
+| 7 | Unhedged novelty: "the new lemma", "What is new is", "the only place the quantum question appears"; describe the Friedan search precisely (both) | should-fix | **Fixed** (README, QUANTUM.md §7): "we found no earlier statement of it", "as far as we searched", "the only occurrence we found". The Friedan search is now "25 arXiv papers by title and abstract, full texts of the 9 since 2017". The README limitations now include the title-only screening and the physics phrasings. |
+| 8 | The Tsallis γ = 10 sign is numerical (no certified enclosure) (Astra) | should-fix | **Fixed.** `side_remarks.py` (3) encloses D with mpmath interval arithmetic at 60 digits, from exact decimal inputs: D ∈ [−4.6825490691178·10⁻⁷ ± 4·10⁻⁶¹], with a negative upper end. QUANTUM.md, README and CHANGELOG say "certified by interval arithmetic". |
+| 9 | Audenaert–Datta eq. (28) is a divergence limit; the matrix limit is Lie–Trotter (both) | nit | **Fixed** (§1). |
+| 10 | Remark 2 "sup" should be "largest value found"; the Schur threshold needs n ≥ 2; Remark 4 needs positive vectors; the qubit-grid row misreads the absolute D (Astra, Gemini) | nit | **Fixed.** |
+| 11 | CITATION.cff and .zenodo.json reference lists differ; the abstracts omit 0 ≤ a ≤ 1 and the sandwiched range (Gemini) | nit | **Fixed.** Both now list Ando–Hiai, Hiai–Petz, Audenaert–Datta and MOA, and both abstracts state the ranges. |
+| 12 | §8 `lidskii.py` row leaves x, l, m undefined (Gemini) | nit | **Fixed.** We also found while re-running that the float sandwiched mean in `lidskii.py` failed at small a. It now samples a ≥ 0.5, like the other float scripts, and was re-run. |
+| 13 | Confirm `Friedan.dd_nonneg` exists; commit `reviews/v1.1/` and REVIEW-RESPONSES.md (Gemini, Astra) | nit | **Checked.** `lemma dd_nonneg` is in `namespace Friedan` of `FriedanEntropy/Proof.lean` (line 182). Both files are in the v1.1 commit. |
+
+## Verification by the packaging agent (v1.1)
+
+- Every script in `numerics/quantum/` was run as `python3 -I <script> [args]` (Python 3.13.2, numpy 2.4.6,
+  scipy 1.18.0, mpmath 1.3.0), from `/tmp` so that `-I` really excluded the working directory. `qlib.py` and
+  `qmp.py` are libraries and were checked to import. The outputs are in `numerics/quantum/out/`, and every number
+  quoted in QUANTUM.md §§5, 6 and 8 was read from those files.
+- `maxU.py` previously seeded its generator with `hash(ver)`, which Python salts per run. It now uses `zlib.crc32`,
+  so its runs are reproducible.
+- No second review round was run on the fixes. The fixes either follow the referees' own suggestions (items 1, 3, 9)
+  or are wording and script hygiene.

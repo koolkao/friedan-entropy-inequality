@@ -1,0 +1,1 @@
+sw 3 None max relative excess of RHS over best commuting: (0.0, (array([0.26586, 0.43513, 0.29901]), array([0.16639, 0.25849, 0.57512]), 0.8912, 'margin', 0.00519255130830351))

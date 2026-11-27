@@ -1,0 +1,6 @@
+LE None min logmaj slack (k<n) 0.0111807  max |log-det residual| 9.03e-51  min g(c)-RHS_q 8.77697e-9  min LHS-g(c) 6.59502e-5  nonpositive-eigenvalue cases 0
+petz None min logmaj slack (k<n) 0.00130152  max |log-det residual| 4.28e-50  min g(c)-RHS_q 5.40879e-12  min LHS-g(c) 0.000163471  nonpositive-eigenvalue cases 0
+sw None min logmaj slack (k<n) 0.000253576  max |log-det residual| 4.53e-44  min g(c)-RHS_q 4.12475e-10  min LHS-g(c) 6.34041e-6  nonpositive-eigenvalue cases 0
+az 2 min logmaj slack (k<n) 0.00278285  max |log-det residual| 1.17e-50  min g(c)-RHS_q 1.91392e-8  min LHS-g(c) 8.82553e-6  nonpositive-eigenvalue cases 0
+az 0.4 min logmaj slack (k<n) 0.000773754  max |log-det residual| 7.34e-33  min g(c)-RHS_q 9.65773e-9  min LHS-g(c) 3.50146e-5  nonpositive-eigenvalue cases 0
+KA None min logmaj slack (k<n) 0.000362802  max |log-det residual| 8.06e-45  min g(c)-RHS_q 1.23256e-6  min LHS-g(c) 8.16433e-7  nonpositive-eigenvalue cases 0
