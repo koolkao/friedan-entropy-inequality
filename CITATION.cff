@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Friedan's generalized entropy inequality: proof for all weights, with a Lean 4 formalization"
+authors:
+  - family-names: Kao
+    given-names: Ming-Chih
+    affiliation: Stanford University
+type: software
+version: 1.0.0
+date-released: 2026-11-27
+license: Apache-2.0
+keywords:
+  - Shannon entropy
+  - entropy inequality
+  - geometric mixture
+  - Hölder inequality
+  - Lean 4
+  - formal verification
+abstract: >-
+  Proof, with a machine-checked Lean 4 (Mathlib) formalization, that for probability vectors X, Y on n points and
+  0 <= a <= 1, with z_i = X_i^a Y_i^(1-a), K = sum z_i > 0 and Z = z/K, one has a H(X) + (1-a) H(Y) >= K^2 H(Z).
+  This proves the classical (commuting) inequality of MathOverflow question 138395 (D. Friedan, 2013); Friedan's
+  follow-up question for non-commuting Hamiltonians is not addressed. Besides the trivial endpoints a in {0, 1}, the
+  case a = 1/2 (MathOverflow 138275) was proved by fedja in 2013; we found no earlier proof for any other interior
+  weight in the sources searched. The proof reduces general n to two atoms by concavity along a multiplicative
+  descent family (a sum-of-squares identity and a three-point varentropy bound handle three atoms) and settles two
+  atoms by one-variable calculus in logit coordinates. The Lean statement is the Left to Solve statement mo-138395.
+references:
+  - type: generic
+    title: "An Entropy Inequality (generalized) (MathOverflow question 138395)"
+    authors:
+      - family-names: Friedan
+        given-names: Daniel
+    url: "https://mathoverflow.net/q/138395"
+    year: 2013
+  - type: generic
+    title: "An entropy inequality (MathOverflow question 138275)"
+    authors:
+      - family-names: Naslund
+        given-names: Eric
+    url: "https://mathoverflow.net/q/138275"
+    year: 2013
