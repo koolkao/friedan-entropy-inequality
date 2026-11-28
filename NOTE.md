@@ -1,6 +1,6 @@
 # Friedan's generalized entropy inequality: a proof for all weights
 
-Ming-Chih Kao (Stanford University). 27 November 2026.
+Ming-Chih Kao. 27 November 2026.
 
 The proof and its Lean 4 formalization were developed with AI assistance (Claude). The argument for the two-point case
 (Part III) adapts one proposed by Gemini 4 Neon. Automated AI referees checked the earlier paper proof (Fable,

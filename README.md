@@ -344,7 +344,7 @@ and Google Scholar).
 
 ## Credits and license
 
-- **Author:** Ming-Chih Kao (Stanford University).
+- **Author:** Ming-Chih Kao.
 - **Source of the problem:** Daniel Friedan (MathOverflow 138395), including the quantum question. The α = 1/2 case and the question behind it are
   due to Eric Naslund and fedja (MathOverflow 138275), and earlier to Amir Parvardi (Math.SE 41340).
 - **AI assistance:** all results were developed with AI assistance (Claude).

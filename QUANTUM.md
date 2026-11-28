@@ -1,6 +1,6 @@
 # Friedan's inequality for non-commuting density matrices (Theorem 2, and m states)
 
-Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.1.0 as a paper proof; machine-checked in v1.2.0.
+Ming-Chih Kao. 27 November 2026. Added in v1.1.0 as a paper proof; machine-checked in v1.2.0.
 m states (§10) added in v1.3.0.
 
 > **Status (v1.2.0): Theorem 2 is machine-checked in Lean 4** for all five means, in the separate Lake project

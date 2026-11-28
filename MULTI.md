@@ -1,6 +1,6 @@
 # Friedan's inequality for m distributions (Theorem M), and the Rényi analogue
 
-Ming-Chih Kao (Stanford University). 27 November 2026. Added in v1.2.0; Theorem R2 machine-checked in v1.3.0.
+Ming-Chih Kao. 27 November 2026. Added in v1.2.0; Theorem R2 machine-checked in v1.3.0.
 
 > **Status.**
 > - **Theorem M is machine-checked in Lean 4** (`FriedanMulti.theoremM` in `FriedanMulti/`, built in the main Lake
